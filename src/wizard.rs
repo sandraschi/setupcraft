@@ -2,7 +2,7 @@
 
 use craft_biz::at::parse_date;
 use craft_biz::company::{
-    self, Capital, CapitalMode, Company, Dossier, EmploymentKind, PersonSource,
+    self, Capital, CapitalMode, Company, Dossier, EmploymentKind, Person, PersonSource, Portrait,
     Preparation, Role, Vendor,
 };
 use craft_biz_ui::{shell, theme, widgets};
@@ -47,7 +47,27 @@ pub struct Draft {
     pub ceo_work: String,
     pub ceo_gross_eur: String,
     pub hours: String,
+    pub staff: Vec<StaffCard>,
     pub out_dir: String,
+}
+
+/// One current employee, entered at onboarding. Later hires stay in HireCraft.
+#[derive(Clone, PartialEq, Eq)]
+pub struct StaffCard {
+    pub code: String,
+    pub name: String,
+    pub email: String,
+    pub phone: String,
+    pub birth: String,
+    pub svnr: String,
+    pub address: String,
+    pub photo: String,
+    pub hire: String,
+    pub position: String,
+    pub department: String,
+    pub work: String,
+    pub gross_eur: String,
+    pub hours: String,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -56,6 +76,7 @@ enum Page {
     Advice,
     Company,
     Person,
+    Team,
     Review,
 }
 
@@ -65,9 +86,11 @@ pub struct Wizard {
     seen: Vec<bool>,
     acknowledged: bool,
     draft: Draft,
+    staff_at: usize,
     notice: String,
     fingerprint: String,
     booted: bool,
+    dark: bool,
 }
 
 impl Default for Wizard {
@@ -79,9 +102,11 @@ impl Default for Wizard {
             seen: vec![false; n],
             acknowledged: false,
             draft: template_draft(),
+            staff_at: 0,
             notice: String::new(),
             fingerprint: String::new(),
             booted: false,
+            dark: false,
         }
     }
 }
@@ -107,7 +132,7 @@ pub fn smoke() -> Result<String, String> {
     let draft = demo_draft();
     let dossier = dossier_from_draft(&draft, true)?;
     let fp = company::fingerprint(&dossier).map_err(|e| e.to_string())?;
-    if !fp.contains("employees=1") {
+    if !fp.contains("employees=2") || !fp.contains("cards_complete=2") {
         return Err(fp);
     }
     if !fp.contains("vendor=demo") {
@@ -148,6 +173,7 @@ pub fn template_draft() -> Draft {
         ceo_work: String::new(),
         ceo_gross_eur: "4500".into(),
         hours: "38,5".into(),
+        staff: Vec::new(),
         out_dir: std::env::temp_dir()
             .join("setupcraft-wizard")
             .to_string_lossy()
@@ -187,6 +213,7 @@ pub fn demo_draft() -> Draft {
         ceo_work: "Führt sandrasteve GmbH.".into(),
         ceo_gross_eur: "4500".into(),
         hours: "38,5".into(),
+        staff: vec![sam_hofer()],
         out_dir: std::env::temp_dir()
             .join("setupcraft-wizard")
             .to_string_lossy()
@@ -228,6 +255,27 @@ pub fn dossier_from_draft(draft: &Draft, acknowledged: bool) -> Result<Dossier, 
     founder.shares = Some(100);
     founder.drawing_rights = Some("selbstaendig".into());
     people.truncate(1);
+    for card in &draft.staff {
+        people.push(person_from_staff(card, &draft.founding)?);
+    }
+    let mut photos = base.photos;
+    for card in &draft.staff {
+        let code = card.code.trim().to_ascii_uppercase();
+        let file = card.photo.trim();
+        if file.is_empty() || code.is_empty() {
+            continue;
+        }
+        if !photos
+            .portraits
+            .iter()
+            .any(|p| p.person_code.eq_ignore_ascii_case(&code))
+        {
+            photos.portraits.push(Portrait {
+                person_code: code,
+                file: file.to_string(),
+            });
+        }
+    }
 
     Ok(Dossier {
         schema_version: company::SCHEMA_VERSION,
@@ -270,8 +318,94 @@ pub fn dossier_from_draft(draft: &Draft, acknowledged: bool) -> Result<Dossier, 
         } else {
             Vec::new()
         },
-        photos: base.photos,
+        photos,
         machine: base.machine,
+    })
+}
+
+fn sam_hofer() -> StaffCard {
+    StaffCard {
+        code: "DEV1".into(),
+        name: "Sam Hofer".into(),
+        email: "sam.hofer@sandrasteve.example".into(),
+        phone: "+43 1 0000002".into(),
+        birth: "03.09.1992".into(),
+        svnr: "4578030992".into(),
+        address: "Lindengasse 2, 1070 Wien".into(),
+        photo: "sam.png".into(),
+        hire: "16.11.2026".into(),
+        position: "Entwickler".into(),
+        department: "Produkt".into(),
+        work: "Baut die Craft-Apps der Firma.".into(),
+        gross_eur: "3200".into(),
+        hours: "38,5".into(),
+    }
+}
+
+fn blank_staff(index: usize) -> StaffCard {
+    StaffCard {
+        code: format!("EMP{index}"),
+        name: String::new(),
+        email: String::new(),
+        phone: "+43 ".into(),
+        birth: String::new(),
+        svnr: String::new(),
+        address: String::new(),
+        photo: format!("emp{index}.png"),
+        hire: String::new(),
+        position: String::new(),
+        department: String::new(),
+        work: String::new(),
+        gross_eur: String::new(),
+        hours: "38,5".into(),
+    }
+}
+
+fn person_from_staff(card: &StaffCard, founding: &str) -> Result<Person, String> {
+    let code = card.code.trim();
+    if card.birth.trim().is_empty() {
+        return Err(format!("{code} Geburt fehlt"));
+    }
+    let hire = if card.hire.trim().is_empty() {
+        founding
+    } else {
+        card.hire.as_str()
+    };
+    let department = {
+        let text = card.department.trim();
+        if text.is_empty() {
+            None
+        } else {
+            Some(text.to_string())
+        }
+    };
+    Ok(Person {
+        code: card.code.trim().to_string(),
+        roles: vec![Role::Employee],
+        source: PersonSource::Onboarding,
+        asvg_wage: true,
+        legal_name: card.name.trim().to_string(),
+        birth_date: parse_date(&card.birth).map_err(|e| e.to_string())?,
+        svnr: Some(card.svnr.trim().to_string()),
+        address: card.address.trim().to_string(),
+        email: card.email.trim().to_string(),
+        phone: card.phone.trim().to_string(),
+        photo_file: Some(card.photo.trim().to_string()),
+        hire_date: Some(parse_date(hire).map_err(|e| e.to_string())?),
+        position: Some(card.position.trim().to_string()),
+        department,
+        work_text: Some(card.work.trim().to_string()),
+        weekly_minutes: Some(parse_hours(&card.hours)?),
+        kv_name: None,
+        kv_group: None,
+        employment_kind: Some(EmploymentKind::Angestellt),
+        monthly_gross_cents: Some(parse_eur(&card.gross_eur)?),
+        iban: None,
+        sonderzahlungen: true,
+        shares: None,
+        drawing_rights: None,
+        candidate_id: None,
+        probation_end: None,
     })
 }
 
@@ -331,6 +465,13 @@ impl eframe::App for Wizard {
                     egui::RichText::new("Lesen, dann die eigene Firma eintragen.")
                         .color(t.text_weak),
                 );
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    let lbl = if self.dark { "Light" } else { "Dark" };
+                    if ui.button(lbl).clicked() {
+                        self.dark = !self.dark;
+                        theme::apply(ui.ctx(), self.dark);
+                    }
+                });
             });
         });
         egui::Panel::bottom("wizard_nav")
@@ -399,8 +540,9 @@ impl Wizard {
             (Page::Welcome, "1", "Willkommen"),
             (Page::Advice, "2", "Beratung"),
             (Page::Company, "3", "Firma"),
-            (Page::Person, "4", "Person"),
-            (Page::Review, "5", "Prüfen"),
+            (Page::Person, "4", "Leitung"),
+            (Page::Team, "5", "Team"),
+            (Page::Review, "6", "Prüfen"),
         ];
         let read = self.seen.iter().filter(|seen| **seen).count();
         for (page, icon, label) in pages {
@@ -432,7 +574,7 @@ impl Wizard {
     fn page_allowed(&self, page: Page) -> bool {
         match page {
             Page::Welcome | Page::Advice => true,
-            Page::Company | Page::Person | Page::Review => self.advice_done(),
+            Page::Company | Page::Person | Page::Team | Page::Review => self.advice_done(),
         }
     }
 
@@ -442,6 +584,7 @@ impl Wizard {
             Page::Advice => self.advice(ui),
             Page::Company => self.company(ui),
             Page::Person => self.person(ui),
+            Page::Team => self.team(ui),
             Page::Review => self.review(ui),
         }
     }
@@ -490,6 +633,19 @@ impl Wizard {
                 self.page = Page::Advice;
             }
         });
+        ui.add_space(12.0);
+        widgets::card(ui, |ui| {
+            ui.label(
+                egui::RichText::new("Einzelunternehmen (AT) oder Gründung in UK / US?")
+                    .family(theme::semibold())
+                    .size(16.0),
+            );
+            ui.add_space(4.0);
+            prose(
+                ui,
+                "Dieses Standalone-Dossier erzeugt österreichische Kapitalgesellschaften (GmbH, gründungsprivilegierte GmbH, FlexKapG / FlexCo).\n\nFür AT Einzelunternehmen (EPU / WKO / SVS / EAR), UK (Sole Trader, UK Ltd) und US (Single/Multi-Member LLC, Delaware C-Corp + 83(b) + Cap Table) verwenden Sie in SMBCraft den Bereich Executive > SetupCraft (Founding).",
+            );
+        });
     }
 
     fn advice(&mut self, ui: &mut egui::Ui) {
@@ -528,7 +684,12 @@ impl Wizard {
                     .size(16.0),
             );
             ui.add_space(8.0);
-            self.form_choice(ui, FormChoice::Full, "GmbH", "Stammkapital ab 35.000 Euro, einbezahlt ab 17.500.");
+            self.form_choice(
+                ui,
+                FormChoice::Full,
+                "GmbH",
+                "Stammkapital ab 35.000 Euro, einbezahlt ab 17.500.",
+            );
             self.form_choice(
                 ui,
                 FormChoice::Privileged,
@@ -544,9 +705,19 @@ impl Wizard {
         });
         ui.add_space(12.0);
         widgets::card(ui, |ui| {
-            field(ui, "Firma", "Mit Rechtsformzusatz, zum Beispiel GmbH.", &mut self.draft.name);
+            field(
+                ui,
+                "Firma",
+                "Mit Rechtsformzusatz, zum Beispiel GmbH.",
+                &mut self.draft.name,
+            );
             field(ui, "Straße", "", &mut self.draft.street);
-            field(ui, "PLZ", "Vier Stellen. Wien: 1010 bis 1230.", &mut self.draft.plz);
+            field(
+                ui,
+                "PLZ",
+                "Vier Stellen. Wien: 1010 bis 1230.",
+                &mut self.draft.plz,
+            );
             field(ui, "Ort", "", &mut self.draft.city);
             field(
                 ui,
@@ -557,9 +728,19 @@ impl Wizard {
         });
         ui.add_space(12.0);
         widgets::card(ui, |ui| {
-            field(ui, "Firmenbuchnummer", "Sobald vorhanden.", &mut self.draft.fnr);
+            field(
+                ui,
+                "Firmenbuchnummer",
+                "Sobald vorhanden.",
+                &mut self.draft.fnr,
+            );
             field(ui, "UID", "ATU und acht Ziffern.", &mut self.draft.uid);
-            field(ui, "ÖNACE", "So, wie die Kammer sie führt.", &mut self.draft.oenace);
+            field(
+                ui,
+                "ÖNACE",
+                "So, wie die Kammer sie führt.",
+                &mut self.draft.oenace,
+            );
             field(ui, "Finanzamt", "", &mut self.draft.finanzamt);
             field(ui, "WKO-Fachgruppe", "", &mut self.draft.wko);
         });
@@ -568,8 +749,18 @@ impl Wizard {
             field(ui, "E-Mail", "", &mut self.draft.email);
             field(ui, "Telefon", "", &mut self.draft.phone);
             field(ui, "Gründung", "TT.MM.JJJJ", &mut self.draft.founding);
-            field(ui, "Gezeichnet, Euro", "Ganze Euro.", &mut self.draft.subscribed_eur);
-            field(ui, "Einbezahlt, Euro", "Ganze Euro.", &mut self.draft.paid_eur);
+            field(
+                ui,
+                "Gezeichnet, Euro",
+                "Ganze Euro.",
+                &mut self.draft.subscribed_eur,
+            );
+            field(
+                ui,
+                "Einbezahlt, Euro",
+                "Ganze Euro.",
+                &mut self.draft.paid_eur,
+            );
             field(ui, "Bank", "", &mut self.draft.bank);
             field(ui, "IBAN", "", &mut self.draft.iban);
         });
@@ -597,7 +788,7 @@ impl Wizard {
         widgets::page_header(
             ui,
             "Geschäftsführung",
-            "Diese Person ist Gesellschafter und bezieht einen ASVG-Lohn. Externe kommen später dazu.",
+            "Diese Person ist Gesellschafter und bezieht einen ASVG-Lohn. Das Team kommt auf der nächsten Seite. Externe kommen später dazu.",
             |_| {},
         );
         widgets::card(ui, |ui| {
@@ -607,15 +798,154 @@ impl Wizard {
             field(ui, "Geburt", "TT.MM.JJJJ", &mut self.draft.ceo_birth);
             field(ui, "SVNR", "Zehn Stellen.", &mut self.draft.ceo_svnr);
             field(ui, "Adresse", "", &mut self.draft.ceo_address);
-            field(ui, "Foto-Datei", "Dateiname, keine Gesichtserkennung.", &mut self.draft.ceo_photo);
+            field(
+                ui,
+                "Foto-Datei",
+                "Dateiname, keine Gesichtserkennung.",
+                &mut self.draft.ceo_photo,
+            );
         });
         ui.add_space(12.0);
         widgets::card(ui, |ui| {
             field(ui, "Funktion", "", &mut self.draft.ceo_position);
-            field(ui, "Aktuelle Arbeit", "Was diese Person jetzt tut.", &mut self.draft.ceo_work);
-            field(ui, "Brutto im Monat, Euro", "Ohne Steuerrechnung.", &mut self.draft.ceo_gross_eur);
-            field(ui, "Wochenstunden", "Zum Beispiel 38,5.", &mut self.draft.hours);
+            field(
+                ui,
+                "Aktuelle Arbeit",
+                "Was diese Person jetzt tut.",
+                &mut self.draft.ceo_work,
+            );
+            field(
+                ui,
+                "Brutto im Monat, Euro",
+                "Ohne Steuerrechnung.",
+                &mut self.draft.ceo_gross_eur,
+            );
+            field(
+                ui,
+                "Wochenstunden",
+                "Zum Beispiel 38,5.",
+                &mut self.draft.hours,
+            );
         });
+    }
+
+    fn team(&mut self, ui: &mut egui::Ui) {
+        widgets::page_header(
+            ui,
+            "Aktuelle Mitarbeiter",
+            "Erste Mannschaft, Quelle Onboarding. Spätere Personen kommen über HireCraft.",
+            |_| {},
+        );
+        widgets::card(ui, |ui| {
+            prose(
+                ui,
+                "Die Geschäftsführung steht auf der vorigen Seite. Hier nur weitere Arbeitnehmer. Jede Karte braucht Foto, SVNR, Adresse, Eintritt, Funktion und die aktuelle Arbeit.",
+            );
+            ui.add_space(8.0);
+            if ui.button("Person hinzufügen").clicked() {
+                let n = self.draft.staff.len() + 1;
+                self.draft.staff.push(blank_staff(n));
+                self.staff_at = self.draft.staff.len() - 1;
+            }
+        });
+        if self.draft.staff.is_empty() {
+            ui.add_space(12.0);
+            widgets::card(ui, |ui| {
+                prose(
+                    ui,
+                    "Noch niemand ausser der Geschäftsführung. Eine Firma kann so bleiben.",
+                );
+            });
+            return;
+        }
+        if self.staff_at >= self.draft.staff.len() {
+            self.staff_at = 0;
+        }
+        let selected = self.staff_at;
+        let labels: Vec<(usize, String)> = self
+            .draft
+            .staff
+            .iter()
+            .enumerate()
+            .map(|(index, card)| {
+                let label = if card.name.trim().is_empty() {
+                    card.code.clone()
+                } else {
+                    format!("{}  {}", card.code, card.name)
+                };
+                (index, label)
+            })
+            .collect();
+        ui.add_space(12.0);
+        ui.horizontal(|ui| {
+            for (index, label) in &labels {
+                let resp = if *index == selected {
+                    widgets::primary(ui, label)
+                } else {
+                    ui.button(label)
+                };
+                if resp.clicked() {
+                    self.staff_at = *index;
+                }
+            }
+        });
+        let index = self.staff_at.min(self.draft.staff.len() - 1);
+        self.staff_at = index;
+        ui.add_space(12.0);
+        widgets::card(ui, |ui| {
+            let card = &mut self.draft.staff[index];
+            field(
+                ui,
+                "Kürzel",
+                "1 bis 8 Buchstaben oder Ziffern.",
+                &mut card.code,
+            );
+            field(ui, "Name", "", &mut card.name);
+            field(ui, "E-Mail", "", &mut card.email);
+            field(ui, "Telefon", "", &mut card.phone);
+            field(ui, "Geburt", "TT.MM.JJJJ", &mut card.birth);
+            field(
+                ui,
+                "SVNR",
+                "Zehn Stellen, passend zum Geburtsdatum.",
+                &mut card.svnr,
+            );
+            field(ui, "Adresse", "", &mut card.address);
+            field(
+                ui,
+                "Foto-Datei",
+                "Dateiname, keine Gesichtserkennung.",
+                &mut card.photo,
+            );
+            field(
+                ui,
+                "Eintritt",
+                "Leer heisst Gründungsdatum.",
+                &mut card.hire,
+            );
+            field(ui, "Funktion", "", &mut card.position);
+            field(ui, "Abteilung", "", &mut card.department);
+            field(
+                ui,
+                "Aktuelle Arbeit",
+                "Was diese Person jetzt tut.",
+                &mut card.work,
+            );
+            field(
+                ui,
+                "Brutto im Monat, Euro",
+                "Ohne Steuerrechnung.",
+                &mut card.gross_eur,
+            );
+            field(ui, "Wochenstunden", "Zum Beispiel 38,5.", &mut card.hours);
+        });
+        ui.add_space(8.0);
+        if ui.button("Diese Person entfernen").clicked() {
+            self.draft.staff.remove(index);
+            if self.staff_at > 0 {
+                self.staff_at -= 1;
+            }
+        }
     }
 
     fn review(&mut self, ui: &mut egui::Ui) {
@@ -635,7 +965,11 @@ impl Wizard {
                                 .size(16.0),
                         );
                         ui.add_space(8.0);
-                        ui.label(egui::RichText::new(&fp).family(egui::FontFamily::Monospace).size(14.0));
+                        ui.label(
+                            egui::RichText::new(&fp)
+                                .family(egui::FontFamily::Monospace)
+                                .size(14.0),
+                        );
                         self.fingerprint = fp;
                     }
                     Err(err) => {
@@ -657,7 +991,6 @@ impl Wizard {
             }
         });
     }
-
 
     fn write(&mut self) {
         let dossier = match dossier_from_draft(&self.draft, self.acknowledged) {
@@ -688,6 +1021,7 @@ impl Wizard {
                 Page::Advice => true,
                 Page::Company => true,
                 Page::Person => true,
+                Page::Team => true,
                 Page::Review => true,
             };
             if ui.add_enabled(back, egui::Button::new("Zurück")).clicked() {
@@ -715,7 +1049,8 @@ impl Wizard {
             Page::Advice => Page::Welcome,
             Page::Company => Page::Advice,
             Page::Person => Page::Company,
-            Page::Review => Page::Person,
+            Page::Team => Page::Person,
+            Page::Review => Page::Team,
         };
     }
 
@@ -733,7 +1068,8 @@ impl Wizard {
                 }
             }
             Page::Company => self.page = Page::Person,
-            Page::Person => self.page = Page::Review,
+            Page::Person => self.page = Page::Team,
+            Page::Team => self.page = Page::Review,
             Page::Review => self.write(),
         }
     }
@@ -772,10 +1108,7 @@ fn prose(ui: &mut egui::Ui, text: &str) {
         if index > 0 {
             ui.add_space(12.0);
         }
-        ui.add(
-            egui::Label::new(egui::RichText::new(para).size(16.5).color(color))
-                .wrap(),
-        );
+        ui.add(egui::Label::new(egui::RichText::new(para).size(16.5).color(color)).wrap());
     }
 }
 
@@ -788,7 +1121,33 @@ mod tests {
         let fp = smoke().unwrap();
         assert!(fp.contains("ATU13585627"));
         assert!(fp.contains("vendor=demo"));
-        assert!(fp.contains("employees=1"));
+        assert!(fp.contains("employees=2"));
+        assert!(fp.contains("cards_complete=2"));
+    }
+
+    #[test]
+    fn the_founding_batch_is_onboarding_not_hirecraft() {
+        let dossier = dossier_from_draft(&demo_draft(), true).unwrap();
+        assert_eq!(dossier.people.len(), 2);
+        let sam = dossier.people.iter().find(|p| p.code == "DEV1").unwrap();
+        assert_eq!(sam.source, PersonSource::Onboarding);
+        assert_eq!(sam.legal_name, "Sam Hofer");
+        assert_eq!(
+            sam.work_text.as_deref(),
+            Some("Baut die Craft-Apps der Firma.")
+        );
+        assert_eq!(sam.position.as_deref(), Some("Entwickler"));
+        assert!(sam.candidate_id.is_none());
+        assert!(company::validate(&dossier).is_ok());
+    }
+
+    #[test]
+    fn an_incomplete_staff_card_is_rejected() {
+        let mut draft = demo_draft();
+        draft.staff.push(blank_staff(2));
+        let err = dossier_from_draft(&draft, true).unwrap_err();
+        assert!(err.contains("EMP2"));
+        assert!(err.contains("Geburt"));
     }
 
     #[test]

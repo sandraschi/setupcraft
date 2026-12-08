@@ -85,3 +85,34 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 
 - sandrasteve validates, the opening entry balances, advisors are absent from the employee file, a photo-less founding card is rejected, a UID change moves the fingerprint, a second write changes nothing, a silent demo write fails.
 - Tests: `cargo test -p craft-biz --lib company` and `cargo test --manifest-path D:\Dev\repos\setupcraft\Cargo.toml`.
+
+
+---
+
+## v0.2+ Vision: The Kaffeehaus Founding Experience (2026-12-08)
+
+**Core user story:** A few friends sit down in a Kaffeehaus brainstorming a startup, open SetupCraft (recommended by their friend sandraschi), talk through their idea with a panel of humorous, jurisdiction-grounded AI advisors, and walk out with a validated founding dossier, a `Beraterpaket`, and their live `smbcraft` workspace already scaffolded on disk.
+
+### 1. Country Gate & Multi-Jurisdiction Tracks
+- **Page 0:** *"Which country is your startup intended to be in?"* (see `docs/JURISDICTION_PLAN.md`).
+- Supported first: **Austria (`AT`)**, then **Germany (`DE`)**, then **EMEA + US** behind `JurisdictionProfile`.
+- Unbuilt countries show an honest `not_implemented` screen (Lithuania `LT` gets an extra Lithuanian line: *"Atsiprašome, Lietuva dar neįgyvendinta - suplanuota 2029 metams :)"*).
+
+### 2. Standard Craft Chrome & Enhanced LLM Setup
+- Full Craft workstation chrome: menu bar, Command Palette (`Ctrl+K`), light/dark high-contrast theme, `Ctrl + wheel` zoom, Help/About/Shortcuts dialogs, bundled `SKILL.md`, and NSIS installer.
+- Enhanced LLM chat dock (`craft-ai-ui` / multi-provider setup): local Ollama / LM Studio + cloud providers, streaming responses, and **live `Draft` binding** so the advisor panel can pre-fill wizard fields directly from conversation (with founder confirmation before overwriting).
+
+### 3. Speech-Enabled Advisor Panel (like OrganCraft / SpeechCraft)
+- Voice-first optional mode: **STT** microphone input (push-to-talk / VAD) + **TTS** spoken replies with distinct voice profiles per persona, so founders at a café table can literally talk through their founding questions.
+
+### 4. The Advisor Personas (Specific, Practical, Slightly Humorous)
+Every persona is grounded in the active jurisdiction's `craft-biz::advice` rules, statutory floors, and live `Draft` numbers — humorous in delivery, strictly accurate in substance, and explicit about what still requires a licensed *Steuerberater* / *Notar* / *Rechtsanwalt*:
+
+- **Aloysius Pfennigfuchser (Accountant / Steuerberater-Scout):** Dry, meticulous, allergic to unreceipted Kaffeehaus Melange expenses. Covers statutory capital floors, opening balance sheets (AT EKR / DE SKR03), UVA/USt deadlines, burn-rate & runway sanity checks, and assembling the `Beraterpaket`.
+- **Dr. Rechtsverdreh (Corporate Lawyer):** Slightly theatrical, razor-sharp on liability traps. Covers entity forms (`GmbH` vs `FlexKapG` vs `UG` vs `Delaware C-Corp`/`LLC`), shareholder agreements, `Firmenbuch`/`HRB`, `Transparenzregister`, `Impressum` (§ 5 ECG / § 5 DDG), IP assignment, and GSVG/ASVG director-shareholder pitfalls. Always opens or closes with a wry *"dies ist keine Rechtsberatung, aber..."*.
+- **Mia Bürofinder (Starter Office & Ecosystem Scout):** Upbeat, pragmatic local scout. Helps founders find starter offices, coworking spaces, and startup incubators/grants for their chosen city (in Vienna: e.g. INiTS, weXelerate, Wirtschaftsagentur Wien, aws Preseed/Seedfinancing; localized equivalents for Berlin/Munich/Zurich/London/US as tracks land).
+- **Additional specialist personas (extensible):** e.g. HR/first-hire guide (handing off cleanly to `hirecraft` / `teamcraft`) and banking/treasury scout (business account + Stammkapital deposit proof).
+
+### 5. Live Handoff to `smbcraft` (Shipped 2026-12-08)
+- `setupcraft` (`f901ded`) publishes 8 atomic events to `craft-biz::bus::Bus` (`smbcraft/company.onboarded` plus targeted seed events for `buchcraft`, `teamcraft`, `billcraft`, `contractcraft`, `taskcraft`, `assetcraft`, `wikicraft`).
+- `smbcraft-core` (`e60ecf6`, `onboarding.rs`) drains `smbcraft/inbox/` (`company.onboarded`) and idempotently imports company title, team members, first-30-days tasks, workstation asset, opening capital account, and handbook into the SMBCraft SQLite database.

@@ -32,12 +32,18 @@ tags: [setupcraft, craft-biz, sandrasteve, dossier]
 2. `company.apply` in BuchCraft for the opening lines (Storno if a second apply would post them again) and in BillCraft for the seller block.
 3. A richer `candidate.hired` for people hired after go-live. `lohncraft` stays after the cards are on screen.
 
-## 2026-12-08 - Public repo & EMEA/US jurisdiction widening
+## 2026-12-08 - Public repo, SMB bus publish, Kaffeehaus PRD & EMEA/US plan
 
-- **Published:** Created public GitHub remote `https://github.com/sandraschi/setupcraft` and pushed `master` with this WIP (`CHANGELOG.md`, `HANDOVER.md`, `README.md`, `docs/PRD.md`).
-- **Direction (Sandra, 2026-12-08):** SetupCraft is currently very Austria-specific (AT GmbH / gruendungsprivilegierte GmbH / FlexKapG, AT UID, Wien PLZ, Gruendung guide). Next priority is to abstract the jurisdiction layer in `craft-biz::company` + `craft-biz::advice` so it supports:
-  1. **EMEA legal situations** (e.g. DE GmbH/UG, CH GmbH/AG, UK Ltd, NL B.V., FR SAS/SARL, EU VAT/EORI/commercial register formats, local statutory capital floors & onboarding checklists).
-  2. **US legal situations** (e.g. Delaware/state C-Corp & LLC, EIN, registered agent, state qualification, W-4/I-9 onboarding cards).
+- **Published:** Public GitHub remote `https://github.com/sandraschi/setupcraft` (`master`).
+- **Shipped today:**
+  - `f901ded` — `publish_to_bus()` in `src/lib.rs` + `src/wizard.rs` emits 8 atomic events onto `craft_biz::bus::Bus` (`smbcraft/company.onboarded` plus targeted seed events for `buchcraft`, `teamcraft`, `billcraft`, `contractcraft`, `taskcraft`, `assetcraft`, `wikicraft`) on `apply`, `demo-write`, `publish`, and wizard finish (`--bus DIR` / `--no-bus`). `cargo test` + `cargo clippy --all-targets -- -D warnings` green.
+  - `7395fa0` — `docs/JURISDICTION_PLAN.md`: 3-phase plan for Country Gate (Page 0 + Lithuanian 2029 smiley Easter egg), `JurisdictionProfile` refactor (`craft-biz`), Germany (`DE`) research & track, and US/EMEA tracks.
+  - `f899e57` & `2f51fd0` — `docs/PRD.md` upgraded to Two-Part PRD Standard: warm Kaffeehaus founder story (Part 1), speech-enabled advisor personas (**Aloysius Pfennigfuchser**, **Dr. Rechtsverdreh**, **Mia Bürofinder**), standard Craft chrome + enhanced LLM setup + live `Draft` binding.
+  - `ee17217` — `llms.txt` LLM agent index at repo root.
+- **Next steps for Claude Max / Grok Build:**
+  1. Execute Phase 1 of `docs/JURISDICTION_PLAN.md` (Page 0 Country Gate + `LT` 2029 Easter egg + `JurisdictionProfile` trait extraction in `craft-biz`).
+  2. Research & implement Phase 2 (`DE` GmbH/UG track, SKR03, § 5 DDG + § 35a GmbHG Impressum).
+  3. Add standard Craft chrome (`Ctrl+K`, menu bar, Help dialogs), enhanced LLM chat dock with the 3 advisor personas, and speech STT/TTS (matching `organcraft`/`speechcraft`).
 
 ## Prove
 

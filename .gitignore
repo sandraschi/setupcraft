@@ -9,3 +9,9 @@ dist/
 # editor and agent backup files
 *.bak-*
 *.bak_*
+
+# release output (CRAFT_FLEET_RULES section 3)
+*.exe
+*.zip
+*.mcpb
+*.pdb

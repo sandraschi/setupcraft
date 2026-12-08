@@ -1,7 +1,7 @@
 # SetupCraft
 
 **Version:** 0.1.0 (2026-11-16)
-**Status:** Wizard of Crafts writes one founder card. `demo-write` writes the sandrasteve founding batch (two people). No craft database is updated yet. No Lohnverrechnung.
+**Status:** Wizard of Crafts writes the founder and the current staff. `demo-write` and the wizard demo both keep Alex Berger and Sam Hofer. No craft database is updated yet. No Lohnverrechnung.
 
 Any small Austrian GmbH or FlexKapG. sandrasteve GmbH is only the labelled demo.
 
@@ -9,14 +9,14 @@ Any small Austrian GmbH or FlexKapG. sandrasteve GmbH is only the labelled demo.
 cargo run --manifest-path D:\Dev\repos\setupcraft\Cargo.toml -- wizard
 ```
 
-The window walks the Gruendung guide, then the company, then one founder card: photo, personal data, hire date, position, current work, and monthly gross. It then writes the package. `wizard --smoke` checks that draft without opening a window. The wizard drops every person after the founder.
+The window walks the Gruendung guide, then the company, then the founder card, then each current employee: photo, personal data, hire date, position, and current work. It then writes the package. `wizard --smoke` checks the sandrasteve draft (two complete cards) without opening a window.
 
-`demo-write --accept-demo` writes the labelled demo in full: Alex Berger and Sam Hofer, both `source: onboarding`, plus the advisors and the photo names.
+`demo-write --accept-demo` writes the same two people from the labelled demo, plus the advisors and the photo names. Staff entered in the wizard have source `onboarding`.
 
-People hired after go-live are added in HireCraft. That app keeps the candidate pane. The Mitarbeiterkarte file is `teamcraft\employees.json`. TeamCraft does not show that page yet. Lohnverrechnung is a later `lohncraft`, which will read a complete card and a locked month.
+HireCraft keeps the candidate pane for people hired after go-live. The Mitarbeiterkarte file is `teamcraft\employees.json`. TeamCraft does not show that page yet. Lohnverrechnung is a later `lohncraft`, which will read a complete card and a locked month.
 
 CLI: `prepare`, `template`, `acknowledge`, `apply`, `demo-write --accept-demo`, `dry-run`, `fingerprint`.
 
 Shared types live in `craft-biz::company`. The guide lives in `craft-biz::advice`. Spec: `docs/PRD.md`.
 
-> Local-only until admission: no remote yet. See CRAFT_CONSOLIDATION_PLAN_2026-11 section 7.
+> **Roadmap (2026-12-08):** Currently Austria-specific (GmbH / FlexKapG, UID, Firmenbuch, PLZ). Next milestone widens jurisdiction profiles across EMEA (DE GmbH/UG, CH GmbH/AG, UK Ltd, NL B.V., FR SAS/SARL, etc.) and US (Delaware C-Corp, LLC, EIN, state registrations).

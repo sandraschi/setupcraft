@@ -1,6 +1,6 @@
 # SetupCraft PRD
 
-Status 16 November 2026. The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records one founder. Writing into each craft database is not built.
+Status 17 November 2026. The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records the founder and the current staff. Writing into each craft database is not built.
 
 ## Read, then type your own company
 
@@ -64,8 +64,8 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 
 ## Where people are entered
 
-- The dossier and `demo-write` hold the founding batch. sandrasteve has two complete cards: Alex Berger (Geschaeftsfuehrung) and Sam Hofer (Entwickler). Each card has personal data, a photo file name, hire date, position, department, and a current-work description. Monthly gross is stored. No tax is calculated.
-- The wizard collects that same card for the founder only, then `people.truncate(1)`. Adding the rest of the current staff in the window is the next wizard step.
+- The dossier, `demo-write`, and the wizard demo hold the founding batch. sandrasteve has two complete cards: Alex Berger (Geschaeftsfuehrung) and Sam Hofer (Entwickler). Each card has personal data, a photo file name, hire date, position, department, and a current-work description. Monthly gross is stored. No tax is calculated.
+- The wizard page Team edits those same fields for every current employee and stores source `onboarding`. The founder stays on the previous page. An empty extra card is refused before the package is written.
 - A Geschaeftsfuehrer without an ASVG wage is not a TeamCraft card (`is_team_member`).
 - After go-live, a new person starts in HireCraft. The hire event still lacks start date, position, and work text, and TeamCraft still drops the wage. When that path is built, TeamCraft opens an incomplete card until photo, SVNR, and address are filled.
 - The detail page for every card is a TeamCraft view that reads `employees.json`. It is not built. SetupCraft does not become the HR file after onboarding.
@@ -73,7 +73,7 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 
 ## Not built
 
-- Wizard steps for the rest of the founding batch (the window keeps the founder only)
+- Wizard steps beyond the card fields already collected (KV group, probation end, employee IBAN)
 - Installer and pinned craft binaries
 - `company.apply` inside BuchCraft, TeamCraft, BillCraft, and the other databases
 - Face boxes stored as image crops. The dossier names the portrait file. The CEO still assigns the file. There is no face recognition

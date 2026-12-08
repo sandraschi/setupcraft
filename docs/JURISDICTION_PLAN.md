@@ -20,7 +20,7 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
 ## Phase 1: Country Gate & `JurisdictionProfile` Refactor (AT unchanged)
 
 ### 1.1 Data Model (`craft-biz`)
-- Add `Country` enum (`At`, `De`, `Ch`, `Gb`, `Us`, `Other(String)` — or ISO 3166-1 alpha-2 table with display names including EU/EMEA countries such as `LT` Lithuania).
+- Add `Country` enum (`At`, `De`, `Ch`, `Gb`, `Us`, `Other(String)` - or ISO 3166-1 alpha-2 table with display names including EU/EMEA countries such as `LT` Lithuania).
 - Add `SupportStatus`: `Implemented`, `Planned` (plus short reason/ETA).
 - Add `#[serde(default = "Country::at")] pub country: Country` to `Dossier` so existing AT dossiers stay 100% backward-compatible.
 - Introduce `crates/craft-biz/src/jurisdictions/mod.rs` with a `JurisdictionProfile` trait:
@@ -38,7 +38,7 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
 
 ### 1.2 Wizard & CLI (`setupcraft`)
 - Add `Page::Country` as the **new Page 0** in `src/wizard.rs` (before `Welcome` / `Advice`):
-  - Country selector showing implemented tracks first (`Austria (AT)` — Implemented; `Germany (DE)` — In progress / Planned until Phase 2), followed by searchable/listed EMEA + US countries (`Switzerland`, `United Kingdom`, `United States`, `Lithuania`, `Netherlands`, `France`, etc.).
+  - Country selector showing implemented tracks first (`Austria (AT)` - Implemented; `Germany (DE)` - In progress / Planned until Phase 2), followed by searchable/listed EMEA + US countries (`Switzerland`, `United Kingdom`, `United States`, `Lithuania`, `Netherlands`, `France`, etc.).
   - Selecting a `Planned` country (e.g. `Lithuania`) displays:
     - *"Sorry, Lithuania is not implemented yet."*
     - For Lithuania (`LT`) specifically, add an extra line in Lithuanian for levity: *"Atsiprašome, Lietuva dar neįgyvendinta - suplanuota 2029 metams :)"* (planned for 2029 + smiley).
@@ -47,13 +47,13 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
 - CLI: add `--country <ISO2>` to `prepare`, `template`, `wizard`, `demo-write`. Unsupported codes return explicit `not_implemented` exit/message.
 
 ### 1.3 Phase 1 Verification Gate
-- `cargo test -p craft-biz --lib company` — all existing AT tests pass unchanged.
-- `cargo test --manifest-path D:\Dev\repos\setupcraft\Cargo.toml` — add tests for `Country::At` (allowed) and `Country::Other("LT")` (`not_implemented`).
+- `cargo test -p craft-biz --lib company` - all existing AT tests pass unchanged.
+- `cargo test --manifest-path D:\Dev\repos\setupcraft\Cargo.toml` - add tests for `Country::At` (allowed) and `Country::Other("LT")` (`not_implemented`).
 - `cargo run -- wizard --smoke` passes for AT; `wizard --country LT` exits cleanly with `not_implemented`.
 
 ---
 
-## Phase 2: Germany (`DE`) Track — Research First, Then Implement
+## Phase 2: Germany (`DE`) Track - Research First, Then Implement
 
 ### 2.1 Required Legal & Accounting Research (verify against current 2026 German law before coding)
 1. **Entity forms & capital rules (GmbHG):**
@@ -70,12 +70,12 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
    - Gesellschaftervertrag / Musterprotokoll + **Notar** (Beurkundung)
    - Geschaeftskonto + Stammeinlage einzahlen -> Einzahlungsbeleg an Notar
    - Handelsregister-Eintragung (Amtsgericht)
-   - **Transparenzregister** (wirtschaftlich Berechtigte — mandatory for GmbH/UG, fines if missed)
+   - **Transparenzregister** (wirtschaftlich Berechtigte - mandatory for GmbH/UG, fines if missed)
    - **Gewerbeanmeldung** (Gewerbeamt) + **IHK** membership
    - **Fragebogen zur steuerlichen Erfassung** (ELSTER / Finanzamt) -> Steuernummer + USt-IdNr
    - **Betriebsnummer** (Arbeitsagentur) + Krankenkassen-Meldung + Berufsgenossenschaft (for staff)
 4. **Accounting & Legal outputs:**
-   - Opening journal lines (`buchcraft/opening.json`) using **SKR03** (or configurable SKR03/SKR04: e.g. Bank `1200`, Gezeichnetes Kapital `0800`, Ausstehende Einlagen `0820` in SKR03 — verify exact current DATEV SKR03/SKR04 account numbers during research).
+   - Opening journal lines (`buchcraft/opening.json`) using **SKR03** (or configurable SKR03/SKR04: e.g. Bank `1200`, Gezeichnetes Kapital `0800`, Ausstehende Einlagen `0820` in SKR03 - verify exact current DATEV SKR03/SKR04 account numbers during research).
    - Legal imprint (`impressum.txt`): **§ 5 DDG** (Digitale-Dienste-Gesetz, replaced TMG) + **§ 35a GmbHG** (Rechtsform, Sitz, Registergericht, HRB-Nummer, Geschaeftsfuehrer).
    - Advisor pack (`beraterpaket/index.txt`): Notar + Steuerberater checklist.
 
@@ -85,7 +85,7 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
 - Add a labelled DE demo dossier (`demo-write --country de --accept-demo`).
 
 ### 2.3 Phase 2 Verification Gate
-- `cargo test -p craft-biz --lib company` — AT + DE validator & package tests green.
+- `cargo test -p craft-biz --lib company` - AT + DE validator & package tests green.
 - `cargo run -- wizard --smoke --country de` green.
 - `cargo clippy --all-targets -- -D warnings` clean in both `craft-biz` and `setupcraft`.
 

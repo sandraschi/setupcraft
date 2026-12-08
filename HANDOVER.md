@@ -36,10 +36,10 @@ tags: [setupcraft, craft-biz, sandrasteve, dossier]
 
 - **Published:** Public GitHub remote `https://github.com/sandraschi/setupcraft` (`master`).
 - **Shipped today:**
-  - `f901ded` — `publish_to_bus()` in `src/lib.rs` + `src/wizard.rs` emits 8 atomic events onto `craft_biz::bus::Bus` (`smbcraft/company.onboarded` plus targeted seed events for `buchcraft`, `teamcraft`, `billcraft`, `contractcraft`, `taskcraft`, `assetcraft`, `wikicraft`) on `apply`, `demo-write`, `publish`, and wizard finish (`--bus DIR` / `--no-bus`). `cargo test` + `cargo clippy --all-targets -- -D warnings` green.
-  - `7395fa0` — `docs/JURISDICTION_PLAN.md`: 3-phase plan for Country Gate (Page 0 + Lithuanian 2029 smiley Easter egg), `JurisdictionProfile` refactor (`craft-biz`), Germany (`DE`) research & track, and US/EMEA tracks.
-  - `f899e57` & `2f51fd0` — `docs/PRD.md` upgraded to Two-Part PRD Standard: warm Kaffeehaus founder story (Part 1), speech-enabled advisor personas (**Aloysius Pfennigfuchser**, **Dr. Rechtsverdreh**, **Mia Bürofinder**), standard Craft chrome + enhanced LLM setup + live `Draft` binding.
-  - `ee17217` — `llms.txt` LLM agent index at repo root.
+  - `f901ded` - `publish_to_bus()` in `src/lib.rs` + `src/wizard.rs` emits 8 atomic events onto `craft_biz::bus::Bus` (`smbcraft/company.onboarded` plus targeted seed events for `buchcraft`, `teamcraft`, `billcraft`, `contractcraft`, `taskcraft`, `assetcraft`, `wikicraft`) on `apply`, `demo-write`, `publish`, and wizard finish (`--bus DIR` / `--no-bus`). `cargo test` + `cargo clippy --all-targets -- -D warnings` green.
+  - `7395fa0` - `docs/JURISDICTION_PLAN.md`: 3-phase plan for Country Gate (Page 0 + Lithuanian 2029 smiley Easter egg), `JurisdictionProfile` refactor (`craft-biz`), Germany (`DE`) research & track, and US/EMEA tracks.
+  - `f899e57` & `2f51fd0` - `docs/PRD.md` upgraded to Two-Part PRD Standard: warm Kaffeehaus founder story (Part 1), speech-enabled advisor personas (**Aloysius Pfennigfuchser**, **Dr. Rechtsverdreh**, **Mia Bürofinder**), standard Craft chrome + enhanced LLM setup + live `Draft` binding.
+  - `ee17217` - `llms.txt` LLM agent index at repo root.
 - **Next steps for Claude Max / Grok Build:**
   1. Execute Phase 1 of `docs/JURISDICTION_PLAN.md` (Page 0 Country Gate + `LT` 2029 Easter egg + `JurisdictionProfile` trait extraction in `craft-biz`).
   2. Research & implement Phase 2 (`DE` GmbH/UG track, SKR03, § 5 DDG + § 35a GmbHG Impressum).

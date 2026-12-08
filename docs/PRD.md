@@ -1,12 +1,12 @@
-# SetupCraft — Product Requirements Document
+# SetupCraft - Product Requirements Document
 
 ## Part 1: What SetupCraft Is (For Founders & Friends)
 
-Imagine two or three friends sitting in a Viennese Kaffeehaus (or a café in Berlin, Zurich, London, or Austin) sketching a startup idea on napkins. Someone says: *"Great, let's actually start this company — where do we even begin with the paperwork, the notary, the bank account, the tax office, and setting up our first laptops and team records?"*
+Imagine two or three friends sitting in a Viennese Kaffeehaus (or a café in Berlin, Zurich, London, or Austin) sketching a startup idea on napkins. Someone says: *"Great, let's actually start this company - where do we even begin with the paperwork, the notary, the bank account, the tax office, and setting up our first laptops and team records?"*
 
 **SetupCraft** is the friendly desktop app their friend recommended for that exact moment.
 
-Instead of throwing a blank legal form at you, SetupCraft opens with one simple question: **which country is your startup intended to be in?** (Austria is ready today, Germany is next, and more European and US tracks follow — and if you pick a country we haven't built yet, like Lithuania, SetupCraft tells you honestly with a smile instead of letting you type the wrong numbers.)
+Instead of throwing a blank legal form at you, SetupCraft opens with one simple question: **which country is your startup intended to be in?** (Austria is ready today, Germany is next, and more European and US tracks follow - and if you pick a country we haven't built yet, like Lithuania, SetupCraft tells you honestly with a smile instead of letting you type the wrong numbers.)
 
 Once you pick your country, SetupCraft walks you through starting your company step by step, backed by a **voice-capable panel of slightly humorous specialist advisors** (you can type or simply talk to them at the café table):
 
@@ -14,18 +14,58 @@ Once you pick your country, SetupCraft walks you through starting your company s
 - **Dr. Rechtsverdreh (your corporate lawyer scout):** a bit theatrical, razor-sharp on common founding traps. He explains the difference between local company types (for example, a classic limited liability company versus Austria's Flexible Company or Germany's starter company), warns you about commercial register and transparency register deadlines, and always reminds you with a wink that he is not a licensed lawyer.
 - **Mia Bürofinder (your starter office & local ecosystem scout):** upbeat and practical. She helps you explore local coworking spaces, starter offices, startup incubators, and public grants in your city (such as Vienna's startup agencies and incubators, with local equivalents as new countries are added).
 
-As you talk through your plans and answer the wizard's plain-language questions — company name, founders, first team members, bank details, and starter equipment — SetupCraft checks your entries for typos and common mistakes. When you are ready, one click creates:
+As you talk through your plans and answer the wizard's plain-language questions - company name, founders, first team members, bank details, and starter equipment - SetupCraft checks your entries for typos and common mistakes. When you are ready, one click creates:
 
 1. **A neat handover folder for your real accountant and notary** (so you walk into your first appointment prepared instead of overwhelmed).
 2. **A ready-to-use starting workspace in SMBCraft** (your everyday small-business backoffice app): your company name, founder and team cards, opening capital account, first-30-days compliance checklist, starter workstation, and company handbook are automatically imported so you can start running your business immediately.
 
-**What SetupCraft deliberately does not do:** It never files anything with a government office, commercial register, or tax authority behind your back, and it does not replace a licensed notary, lawyer, or tax advisor. It gets you organized, informed, and ready for day one — nothing more, nothing hidden.
+**What SetupCraft deliberately does not do:** It never files anything with a government office, commercial register, or tax authority behind your back, and it does not replace a licensed notary, lawyer, or tax advisor. It gets you organized, informed, and ready for day one - nothing more, nothing hidden.
 
 ---
 
 ## Part 2: Engineering & Acceptance Specification
 
-Status 17 November 2026 (updated 2026-12-08 with SMB bus publishing & SQLite import). The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records the founder and the current staff.
+### Status and tiers (2026-12-08, measured on Goliath)
+
+Original status line, kept: *Status 17 November 2026 (updated 2026-12-08 with SMB bus publishing & SQLite import). The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records the founder and the current staff.*
+
+Layout today: one crate `setupcraft` (lib + bin), no workspace, path deps on `craft-biz` and `craft-biz-ui`. The binary is both the CLI and the window (`setupcraft` or `setupcraft wizard`). No MCP server.
+
+| Area | State | Notes |
+|---|---|---|
+| Gruendung guide (`prepare`), `template`, `acknowledge` | Implemented | Text lives in `craft-biz::advice` |
+| Dossier validation, fingerprint, package writer (`apply`, `demo-write`, `dry-run`, `fingerprint`) | Implemented | Rules in `craft-biz::company` |
+| Bus publish (`publish`, `--bus DIR`, `--no-bus`, wizard finish) | Implemented | 8 events, `f901ded`; SMBCraft import in `smbcraft-core` `e60ecf6` |
+| Wizard of Crafts: Welcome, Beratung, Firma, Leitung, Team, Pruefen | Implemented | German copy only |
+| Dark/Light theme | Implemented | Top-bar button plus View/Preferences (`8f77fb9`, bookend) |
+| AT Einzelunternehmen / UK / US handoff card | Partial | Text card on Welcome that points to SMBCraft Executive > SetupCraft; no dossier for these forms |
+| Craft chrome via `craft_biz_ui::bookend` (File/Edit/View/Window/Help, Ctrl+K palette, 5 Help dialogs, Ctrl+wheel and Ctrl+plus/minus zoom, DE/EN chrome toggle) | Partial | Added 2026-12-08. Page copy stays German when EN is picked. No Insert/Modify/Commands menus |
+| `start.ps1`, `start.bat`, `scripts\craft.config.psd1`, `release.ps1`, NSIS script | Partial | Vendored 2026-12-08 by `sync-craft-scaffold.ps1`. `start.ps1 -Smoke` passes. No installer has been built or released |
+| Craft floor (`scripts\craft-floor.ps1`) | Planned | Fails with 25 gaps; `Floor = $false` in the config until Tier 2 |
+| Country gate (Page 0), DE track, `JurisdictionProfile` | Planned | `docs/JURISDICTION_PLAN.md` |
+| Advisor personas, LLM chat dock, speech | Planned | Vision section below |
+| Tests | 6 unit tests in `setupcraft` (`cargo test`, 2026-12-08); company rules tested in `craft-biz` | |
+
+### Tier 2 (next): craft floor green
+
+Tier 2 is done when `scripts\craft-floor.ps1 -RepoRoot .` passes and `Floor = $true` is back in `scripts\craft.config.psd1`. The 25 gaps it reports today, grouped:
+
+1. **Workspace split (L1/L2/L3).** `crates/setupcraft-core` (Draft, dossier building, CLI commands behind one `Command` enum and `fn dispatch`, `#![forbid(unsafe_code)]`), `crates/setupcraft-cli` (binary `setupcraft`: today's CLI plus `mcp` stdio with `--automation-read-root` / `--automation-write-root`), `crates/setupcraft-app` (the wizard window, calls `dispatch` for every write). Today's `setupcraft` CLI arguments keep working unchanged.
+2. **Menu bar to the full Craft Menu Bar Standard.** File, Edit, View, Insert, Modify, Commands, Window, Help. Insert: add employee card, add advisor. Modify: switch draft (demo / blank), capital mode. Commands: write package, publish to bus, dry-run, fingerprint. Help: Command Palette, Keyboard Shortcuts, Licenses, About. Either extend `bookend` in `craft-biz-ui` (helps every back-office craft) or use the `app::Shell` path.
+3. **Window floor.** Left sidebar stays (`egui::Panel::left`); Dark and Light labels on the switch; English/Deutsch switch that also covers page copy (`craft_biz_ui::i18n`); `override_text_color` from theme tokens.
+4. **Chat dock.** A Chat panel on `craft_ai_core` / `LlmConfig`. With no model configured it shows an explicit no-model error, never canned text. Persona prompts and `Draft` binding are Tier 3.
+5. **Files.** `HELP.md` with the sections the floor checks, `assets\MANIFEST.txt` with at least one domain asset (app mark SVG).
+
+Acceptance: floor green, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` count not lower than today, `start.ps1 -Smoke` green, MCP stdio probe (`initialize`, `tools/list`, `tools/call dry-run`) answers with pure JSON-RPC on stdout.
+
+### Tier 3 and later
+
+- Tier 3: Country gate Page 0 and `JurisdictionProfile` extraction (Phase 1 of `docs/JURISDICTION_PLAN.md`), advisor personas in the chat dock with `Draft` binding and founder confirmation.
+- Tier 4: DE track (Phase 2), speech STT/TTS, installer built and released as plain exe plus NSIS setup.
+
+---
+
+The sections below are the earlier v0.1.0 specification. They stay as written; where the table above disagrees, the table is newer.
 
 ## Read, then type your own company
 
@@ -99,8 +139,8 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 ## Not built
 
 - Wizard steps beyond the card fields already collected (KV group, probation end, employee IBAN)
-- Installer and pinned craft binaries
-- `company.apply` inside BuchCraft, TeamCraft, BillCraft, and the other databases
+- Installer and pinned craft binaries (2026-12-08: NSIS script and `release.ps1` vendored, nothing built yet)
+- `company.apply` inside BuchCraft, TeamCraft, BillCraft, and the other databases (2026-12-08: events are published on the bus and SMBCraft imports `company.onboarded`; per-craft import not verified here)
 - Face boxes stored as image crops. The dossier names the portrait file. The CEO still assigns the file. There is no face recognition
 - A second PC
 - Lohnverrechnung. A later `lohncraft` reads a complete card and a locked TeamCraft month. ELDA and FinanzOnline stay with the Buchhaltungsfirma
@@ -131,7 +171,7 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 - Voice-first optional mode: **STT** microphone input (push-to-talk / VAD) + **TTS** spoken replies with distinct voice profiles per persona, so founders at a café table can literally talk through their founding questions.
 
 ### 4. The Advisor Personas (Specific, Practical, Slightly Humorous)
-Every persona is grounded in the active jurisdiction's `craft-biz::advice` rules, statutory floors, and live `Draft` numbers — humorous in delivery, strictly accurate in substance, and explicit about what still requires a licensed *Steuerberater* / *Notar* / *Rechtsanwalt*:
+Every persona is grounded in the active jurisdiction's `craft-biz::advice` rules, statutory floors, and live `Draft` numbers - humorous in delivery, strictly accurate in substance, and explicit about what still requires a licensed *Steuerberater* / *Notar* / *Rechtsanwalt*:
 
 - **Aloysius Pfennigfuchser (Accountant / Steuerberater-Scout):** Dry, meticulous, allergic to unreceipted Kaffeehaus Melange expenses. Covers statutory capital floors, opening balance sheets (AT EKR / DE SKR03), UVA/USt deadlines, burn-rate & runway sanity checks, and assembling the `Beraterpaket`.
 - **Dr. Rechtsverdreh (Corporate Lawyer):** Slightly theatrical, razor-sharp on liability traps. Covers entity forms (`GmbH` vs `FlexKapG` vs `UG` vs `Delaware C-Corp`/`LLC`), shareholder agreements, `Firmenbuch`/`HRB`, `Transparenzregister`, `Impressum` (§ 5 ECG / § 5 DDG), IP assignment, and GSVG/ASVG director-shareholder pitfalls. Always opens or closes with a wry *"dies ist keine Rechtsberatung, aber..."*.

@@ -5,6 +5,8 @@ use craft_biz::company::{
     self, Capital, CapitalMode, Company, Dossier, EmploymentKind, Person, PersonSource, Portrait,
     Preparation, Role, Vendor,
 };
+use craft_biz_ui::bookend::{self, Bar, Spec};
+use craft_biz_ui::menu::Item;
 use craft_biz_ui::{shell, theme, widgets};
 use std::path::PathBuf;
 
@@ -91,6 +93,10 @@ pub struct Wizard {
     fingerprint: String,
     booted: bool,
     dark: bool,
+    /// Craft chrome: File / Edit / View / Window / Help bar, Ctrl+K palette, Help dialogs.
+    bar: Bar,
+    zoom: f32,
+    lang_de: bool,
 }
 
 impl Default for Wizard {
@@ -107,9 +113,15 @@ impl Default for Wizard {
             fingerprint: String::new(),
             booted: false,
             dark: false,
+            bar: Bar::new(),
+            zoom: 1.1,
+            lang_de: true,
         }
     }
 }
+
+const DESCRIPTION: &str =
+    "Founding wizard: one Austrian GmbH or FlexKapG dossier, Beraterpaket and SMBCraft seed.";
 
 pub fn run() -> Result<(), String> {
     let options = eframe::NativeOptions {
@@ -138,6 +150,7 @@ pub fn smoke() -> Result<String, String> {
     if !fp.contains("vendor=demo") {
         return Err(fp);
     }
+    bookend::smoke("SetupCraft", env!("CARGO_PKG_VERSION"), DESCRIPTION)?;
     Ok(fp)
 }
 
@@ -450,6 +463,7 @@ fn apply_floor(draft: &mut Draft) {
 impl eframe::App for Wizard {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.boot(ui.ctx());
+        self.paint_menu(ui);
         let t = theme::current(ui.ctx());
         let bar = egui::Frame::new()
             .fill(t.surface)
@@ -529,9 +543,88 @@ impl Wizard {
             return;
         }
         theme::install_fonts(ctx);
-        theme::apply(ctx, false);
-        ctx.set_zoom_factor(1.1);
+        theme::apply(ctx, self.dark);
+        ctx.set_zoom_factor(self.zoom);
         self.booted = true;
+    }
+
+    /// The standard Craft bookend bar. Zoom (Ctrl+wheel, Ctrl+plus/minus), theme,
+    /// language, Ctrl+K palette and the five Help dialogs come from `craft-biz-ui`.
+    fn paint_menu(&mut self, ui: &mut egui::Ui) {
+        let de = self.lang_de;
+        let docs = bookend::repo_docs(env!("CARGO_MANIFEST_DIR"));
+        let pages = [
+            (Page::Welcome, "view.welcome", "Willkommen", "Welcome"),
+            (Page::Advice, "view.advice", "Beratung", "Guide"),
+            (Page::Company, "view.company", "Firma", "Company"),
+            (Page::Person, "view.person", "Leitung", "Management"),
+            (Page::Team, "view.team", "Team", "Team"),
+            (Page::Review, "view.review", "Pruefen", "Review"),
+        ];
+        let view = pages
+            .iter()
+            .map(|(page, id, g, e)| {
+                Item::action(bookend::t(de, g, e), id).checked(self.page == *page)
+            })
+            .collect();
+        let spec = Spec {
+            name: "SetupCraft",
+            version: env!("CARGO_PKG_VERSION"),
+            description: DESCRIPTION,
+            repository: "https://github.com/sandraschi/setupcraft",
+            docs: &docs,
+            dark: self.dark,
+            zoom: self.zoom,
+            lang_de: de,
+            file: vec![
+                Item::action(
+                    bookend::t(de, "Leere Firma beginnen", "New blank company"),
+                    "app.template",
+                ),
+                Item::action(
+                    bookend::t(de, "Beispiel sandrasteve oeffnen", "Open sandrasteve demo"),
+                    "app.demo",
+                ),
+            ],
+            view,
+            middle: Vec::new(),
+        };
+        let change = self.bar.show(ui, &spec);
+        if let Some(dark) = change.dark {
+            self.dark = dark;
+        }
+        if let Some(zoom) = change.zoom {
+            self.zoom = zoom;
+        }
+        if let Some(lang_de) = change.lang_de {
+            self.lang_de = lang_de;
+        }
+        let Some(action) = change.action else {
+            return;
+        };
+        match action.as_str() {
+            "app.template" => {
+                self.draft = template_draft();
+                self.page = Page::Advice;
+                self.notice.clear();
+            }
+            "app.demo" => {
+                self.draft = demo_draft();
+                self.page = Page::Advice;
+                self.notice.clear();
+            }
+            id => {
+                if let Some((page, ..)) = pages.iter().find(|(_, pid, ..)| *pid == id) {
+                    if self.page_allowed(*page) {
+                        self.page = *page;
+                        self.notice.clear();
+                    } else {
+                        self.notice =
+                            "Bitte zuerst alle acht Abschnitte der Beratung lesen.".into();
+                    }
+                }
+            }
+        }
     }
 
     fn rail(&mut self, ui: &mut egui::Ui) {

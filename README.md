@@ -6,8 +6,13 @@
 Any small Austrian GmbH or FlexKapG. sandrasteve GmbH is only the labelled demo.
 
 ```powershell
+.\start.ps1            # build and open the wizard (or double-click start.bat)
+.\start.ps1 -Smoke     # headless: wizard --smoke and prepare
+.\start.ps1 -Cli prepare
 cargo run --manifest-path D:\Dev\repos\setupcraft\Cargo.toml -- wizard
 ```
+
+The window has the standard Craft bookend bar (File, Edit, View, Window, Help), Ctrl+K command palette, Help dialogs, Ctrl+wheel zoom and a Dark/Light switch. Feature matrix and the next tier: `docs/PRD.md`, Part 2, "Status and tiers".
 
 The window walks the Gruendung guide, then the company, then the founder card, then each current employee: photo, personal data, hire date, position, and current work. It then writes the package. `wizard --smoke` checks the sandrasteve draft (two complete cards) without opening a window.
 

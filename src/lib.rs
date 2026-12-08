@@ -136,7 +136,10 @@ fn resolve_bus(args: &[String]) -> Option<Bus> {
     Some(Bus::new(root))
 }
 
-fn report_with_bus(report: &ApplyReport, bus: Option<(&Bus, Vec<BusDelivery>)>) -> Result<String, String> {
+fn report_with_bus(
+    report: &ApplyReport,
+    bus: Option<(&Bus, Vec<BusDelivery>)>,
+) -> Result<String, String> {
     let mut val = serde_json::to_value(report).map_err(|e| e.to_string())?;
     if let Some((b, deliveries)) = bus {
         if let Some(obj) = val.as_object_mut() {
@@ -183,8 +186,8 @@ fn demo_write(args: &[String]) -> Result<String, String> {
     let out_path = PathBuf::from(out);
     let accept = has(args, "--accept-demo");
     let dossier = company::sandrasteve_demo();
-    let report = company::write_package(out_path.as_path(), &dossier, accept)
-        .map_err(|e| e.to_string())?;
+    let report =
+        company::write_package(out_path.as_path(), &dossier, accept).map_err(|e| e.to_string())?;
     let bus_info = match resolve_bus(args) {
         Some(bus) => {
             let deliveries = publish_to_bus(&bus, &dossier, out_path.as_path())?;
@@ -226,12 +229,8 @@ fn apply(args: &[String]) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let out = flag(args, "--out")?;
     let out_path = PathBuf::from(out);
-    let report = company::write_package(
-        out_path.as_path(),
-        &dossier,
-        has(args, "--accept-demo"),
-    )
-    .map_err(|e| e.to_string())?;
+    let report = company::write_package(out_path.as_path(), &dossier, has(args, "--accept-demo"))
+        .map_err(|e| e.to_string())?;
     let bus_info = match resolve_bus(args) {
         Some(bus) => {
             let deliveries = publish_to_bus(&bus, &dossier, out_path.as_path())?;
@@ -341,13 +340,22 @@ mod tests {
     #[test]
     fn demo_write_publishes_onboarding_events_to_smb_bus() {
         let dir = std::env::temp_dir().join(format!("setupcraft-bus-pkg-{}", std::process::id()));
-        let bus_dir = std::env::temp_dir().join(format!("setupcraft-bus-root-{}", std::process::id()));
+        let bus_dir =
+            std::env::temp_dir().join(format!("setupcraft-bus-root-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&bus_dir);
         let out = dir.to_string_lossy().to_string();
         let bus_s = bus_dir.to_string_lossy().to_string();
 
-        let res = run(["demo-write", "--out", &out, "--accept-demo", "--bus", &bus_s]).unwrap();
+        let res = run([
+            "demo-write",
+            "--out",
+            &out,
+            "--accept-demo",
+            "--bus",
+            &bus_s,
+        ])
+        .unwrap();
         assert!(res.contains("\"bus_published\""));
         assert!(res.contains("\"company.onboarded\""));
 

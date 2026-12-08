@@ -1,6 +1,31 @@
-# SetupCraft PRD
+# SetupCraft — Product Requirements Document
 
-Status 17 November 2026. The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records the founder and the current staff. Writing into each craft database is not built.
+## Part 1: What SetupCraft Is (For Founders & Friends)
+
+Imagine two or three friends sitting in a Viennese Kaffeehaus (or a café in Berlin, Zurich, London, or Austin) sketching a startup idea on napkins. Someone says: *"Great, let's actually start this company — where do we even begin with the paperwork, the notary, the bank account, the tax office, and setting up our first laptops and team records?"*
+
+**SetupCraft** is the friendly desktop app their friend recommended for that exact moment.
+
+Instead of throwing a blank legal form at you, SetupCraft opens with one simple question: **which country is your startup intended to be in?** (Austria is ready today, Germany is next, and more European and US tracks follow — and if you pick a country we haven't built yet, like Lithuania, SetupCraft tells you honestly with a smile instead of letting you type the wrong numbers.)
+
+Once you pick your country, SetupCraft walks you through starting your company step by step, backed by a **voice-capable panel of slightly humorous specialist advisors** (you can type or simply talk to them at the café table):
+
+- **Aloysius Pfennigfuchser (your accountant scout):** dry, meticulous, and deeply suspicious of unreceipted coffee bills. He helps you understand how much starting capital you legally need, checks your rough burn rate and runway, and prepares a clean folder of documents to hand straight to your real tax advisor.
+- **Dr. Rechtsverdreh (your corporate lawyer scout):** a bit theatrical, razor-sharp on common founding traps. He explains the difference between local company types (for example, a classic limited liability company versus Austria's Flexible Company or Germany's starter company), warns you about commercial register and transparency register deadlines, and always reminds you with a wink that he is not a licensed lawyer.
+- **Mia Bürofinder (your starter office & local ecosystem scout):** upbeat and practical. She helps you explore local coworking spaces, starter offices, startup incubators, and public grants in your city (such as Vienna's startup agencies and incubators, with local equivalents as new countries are added).
+
+As you talk through your plans and answer the wizard's plain-language questions — company name, founders, first team members, bank details, and starter equipment — SetupCraft checks your entries for typos and common mistakes. When you are ready, one click creates:
+
+1. **A neat handover folder for your real accountant and notary** (so you walk into your first appointment prepared instead of overwhelmed).
+2. **A ready-to-use starting workspace in SMBCraft** (your everyday small-business backoffice app): your company name, founder and team cards, opening capital account, first-30-days compliance checklist, starter workstation, and company handbook are automatically imported so you can start running your business immediately.
+
+**What SetupCraft deliberately does not do:** It never files anything with a government office, commercial register, or tax authority behind your back, and it does not replace a licensed notary, lawyer, or tax advisor. It gets you organized, informed, and ready for day one — nothing more, nothing hidden.
+
+---
+
+## Part 2: Engineering & Acceptance Specification
+
+Status 17 November 2026 (updated 2026-12-08 with SMB bus publishing & SQLite import). The preparation guide, the package writer, and the Wizard of Crafts are in code. The wizard records the founder and the current staff.
 
 ## Read, then type your own company
 

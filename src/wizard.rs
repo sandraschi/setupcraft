@@ -1003,8 +1003,13 @@ impl Wizard {
         let dir = PathBuf::from(&self.draft.out_dir);
         match company::write_package(&dir, &dossier, self.draft.example) {
             Ok(report) => {
+                let bus = craft_biz::bus::Bus::new(craft_biz::bus::Bus::default_root());
+                let bus_note = match crate::publish_to_bus(&bus, &dossier, &dir) {
+                    Ok(ev) => format!(" Bus: {} Events gesendet.", ev.len()),
+                    Err(e) => format!(" Bus-Fehler: {e}."),
+                };
                 self.notice = format!(
-                    "Geschrieben. {} Dateien neu, {} unveraendert.",
+                    "Geschrieben. {} Dateien neu, {} unveraendert.{bus_note}",
                     report.changed.len(),
                     report.unchanged.len()
                 );

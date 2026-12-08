@@ -41,6 +41,7 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
   - Country selector showing implemented tracks first (`Austria (AT)` — Implemented; `Germany (DE)` — In progress / Planned until Phase 2), followed by searchable/listed EMEA + US countries (`Switzerland`, `United Kingdom`, `United States`, `Lithuania`, `Netherlands`, `France`, etc.).
   - Selecting a `Planned` country (e.g. `Lithuania`) displays:
     - *"Sorry, Lithuania is not implemented yet."*
+    - For Lithuania (`LT`) specifically, add an extra line in Lithuanian for levity: *"Atsiprašome, Lietuva dar neįgyvendinta - suplanuota 2029 metams :)"* (planned for 2029 + smiley).
     - List of currently supported jurisdictions + note on what a jurisdiction pack needs (entity forms, register/tax validators, chart of accounts, founding checklist).
     - Disables **Next** so the user cannot enter bogus AT fields for an unsupported country.
 - CLI: add `--country <ISO2>` to `prepare`, `template`, `wizard`, `demo-write`. Unsupported codes return explicit `not_implemented` exit/message.

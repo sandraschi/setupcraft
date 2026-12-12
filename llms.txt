@@ -6,7 +6,7 @@
 SetupCraft guides founders from an initial idea to a validated company dossier, a `Beraterpaket` for their accountant/notary, 18 per-craft seed files, and live bus events (`company.onboarded`) consumed by `smbcraft` into SQLite. Currently implements Austria (`AT`: GmbH, gruendungsprivilegierte GmbH, FlexKapG); widening to Germany (`DE`), EMEA, and US behind a `JurisdictionProfile` trait with a Country Gate (Page 0) and speech-enabled advisor personas (Aloysius Pfennigfuchser, Dr. Rechtsverdreh, Mia Bürofinder).
 
 ## Docs
-- [README.md](README.md): Quickstart, CLI verbs, and jurisdiction roadmap.
+- [README.md](README.md): Quickstart, CLI verbs, and jurisdiction roadmap. German version: [README.de.md](README.de.md).
 - [docs/PRD.md](docs/PRD.md): Full product spec - AT v0.1 rules + v0.2+ Kaffeehaus vision, speech-enabled advisor personas, and Craft chrome requirements. Part 2 carries the measured status table and Tier 2 acceptance gate.
 - [docs/JURISDICTION_PLAN.md](docs/JURISDICTION_PLAN.md): 3-phase plan for Country Gate (incl. LT 2029 Easter egg), `JurisdictionProfile` refactor, DE research/track, and US/EMEA tracks.
 - [HANDOVER.md](HANDOVER.md): Current state, deliberate omissions, and next steps.

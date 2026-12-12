@@ -1,5 +1,7 @@
 # SetupCraft
 
+*Language: [Deutsch](README.de.md) | English*
+
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust stable](https://img.shields.io/badge/rust-stable-orange?logo=rust)
 ![egui 0.37](https://img.shields.io/badge/egui-0.37-green)

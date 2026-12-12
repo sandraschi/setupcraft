@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-12
+
+- Bus publish: `publish_to_bus()` emits 8 atomic events (`smbcraft/company.onboarded` plus targeted seeds for buchcraft, teamcraft, billcraft, contractcraft, taskcraft, assetcraft, wikicraft) on `apply`, `demo-write`, `publish`, and wizard finish. SMBCraft imports `company.onboarded` into SQLite.
+- Craft chrome: standard Craft bookend bar (File, Edit, View, Window, Help), Ctrl+K palette, Help dialogs, Ctrl+wheel zoom, Dark/Light switch, DE/EN chrome toggle. Page copy stays German when EN is picked.
+- Docs: Two-Part PRD (Kaffeehaus founder story + status/tier spec), multi-jurisdiction plan (Country Gate incl. LT 2029 note, `JurisdictionProfile`, DE/EMEA/US tracks), `llms.txt` agent index.
+- README rewritten: what the app is for, who should use it, what it deliberately does not do, status table, roadmap.
+- No installer released yet; no write into the other apps' databases from this crate; no Lohnverrechnung.
+
 ## Unreleased - 2026-11-17
 
 - Wizard page Team records the founding batch. Each card has photo, personal data, hire date, position, and current work, source `onboarding`. The sandrasteve draft keeps Sam Hofer. An empty extra card is refused. Later hires stay in HireCraft.

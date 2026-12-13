@@ -10,7 +10,7 @@
 
 **What is this for?** SetupCraft is the founding wizard for one small Austrian **GmbH or FlexKapG** on one PC. You answer the Gruendung guide, enter the company, the founder, and the current team - it validates the dossier, writes the onboarding package (one seed file per back-office craft plus Beraterpaket), and publishes `company.onboarded` bus events that SMBCraft imports into SQLite. Any small Austrian GmbH or FlexKapG works; **sandrasteve GmbH is only the labelled demo**.
 
-> If you expected a generic company generator: this is Austria-specific today (GmbH / gruendungsprivilegierte GmbH / FlexKapG, UID, Firmenbuch, PLZ). Germany, EMEA, and US tracks are planned behind a Country Gate - see `docs/JURISDICTION_PLAN.md`.
+> If you expected a generic company generator: this is Austria-specific today (GmbH / FlexKapG, UID, Firmenbuch, PLZ). Germany, EMEA, and US tracks are planned behind a Country Gate - see `docs/JURISDICTION_PLAN.md`.
 
 ## Who should use it
 

@@ -17,7 +17,7 @@ SMBCraft. It files nothing with any authority.
 
 ## Functions
 
-- **Gruendung guide** for GmbH, gruendungsprivilegierte GmbH and FlexKapG.
+- **Gruendung guide** for GmbH and FlexKapG (both EUR 10,000 / 5,000 since 2024).
 - **Wizard of Crafts**: Welcome, Beratung, Firma, Leitung, Team, Pruefen.
 - **Dossier check**: validation, fingerprint, and a dry run.
 - **Package writer**: `dossier.json`, `fingerprint.txt` and seed files for the back-office

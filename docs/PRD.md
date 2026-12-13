@@ -71,8 +71,8 @@ The sections below are the earlier v0.1.0 specification. They stay as written; w
 
 The founder reads `setupcraft prepare`. That text is the same for every small company. It covers:
 
-- GmbH: at least 35,000 euro subscribed, at least half and at least 17,500 euro paid in. More is allowed.
-- Gruendungsprivilegierung: at least 10,000 euro raised and below 35,000, at least half and at least 5,000 paid in, for ten years from the founding date.
+- GmbH: at least 10,000 euro subscribed, at least half and at least 5,000 euro paid in cash (since 1 January 2024, GesRAEG 2023; before that 35,000 / 17,500). More is allowed.
+- Gruendungsprivilegierung: abolished for new foundings on 1 January 2024, so the wizard does not offer it. craft-biz still validates an existing privileged GmbH founded before 2024 (at least 10,000 and below 35,000, at least half and 5,000 paid in, ten years from founding).
 - FlexKapG: at least 10,000 euro subscribed and at least 5,000 paid in, as a permanent minimum.
 - There is no Austrian UG.
 - Notar, Firmenbuch, bank confirmation, the GSVG/ASVG question for a shareholder-director, employees versus advisors, and the filings this program does not send.
@@ -114,7 +114,7 @@ fn=123456a|uid=ATU13585627|employees=2|iban_tail=3201|cards_complete=2|vendor=de
 
 Wien uses PLZ 1010-1230. Any other Austrian seat uses a 4-digit PLZ and the court the founder enters. UID and IBAN use the checksums in `craft-biz`. SVNR uses the 10-digit check and must match the birth date. Firmenbuchnummer is a shape check (digits plus one letter), not a court lookup. Legal form is `GmbH` or `FlexKapG`.
 
-Capital is a floor, not a fixed sum. Full GmbH: subscribed at least 3,500,000 cents, paid at least half and at least 1,750,000 cents. Privileged GmbH: subscribed at least 1,000,000 and below 3,500,000 cents, paid at least half and at least 500,000 cents, privilege end date ten years after founding. FlexKapG: subscribed at least 1,000,000 cents, paid at least 500,000 cents. The sandrasteve demo uses the privileged minimum.
+Capital is a floor, not a fixed sum. GmbH: subscribed at least 1,000,000 cents, paid at least half and at least 500,000 cents. Privileged GmbH (only founded before 2024): subscribed at least 1,000,000 and below 3,500,000 cents, paid at least half and at least 500,000 cents, privilege end date ten years after founding. FlexKapG: subscribed at least 1,000,000 cents, paid at least 500,000 cents. The sandrasteve demo uses the GmbH minimum.
 
 ## People
 

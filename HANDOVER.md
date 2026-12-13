@@ -12,7 +12,7 @@ tags: [setupcraft, craft-biz, sandrasteve, dossier]
 - `d:\Dev\repos\craft-biz\crates\craft-biz\src\company.rs` validates a Wien GmbH dossier, fingerprints it, and renders the onboarding package. Nine unit tests.
 - The window is the Wizard of Crafts (`wizard`). `prepare` still prints the same guide.
 - `d:\Dev\repos\craft-biz\crates\craft-biz\src\advice.rs` is the Gruendung guide. `prepare` prints it. A live company is written only after `acknowledge`. `template` is a Graz skeleton with a placeholder UID.
-- Capital is a statutory floor, not a fixed sum. GmbH, gruendungsprivilegierte GmbH (ten years), and FlexKapG. Any Austrian seat. Wien keeps PLZ 1010-1230.
+- Capital is a statutory floor, not a fixed sum. GmbH (10,000 / 5,000 since 2024) and FlexKapG; no new gruendungsprivilegierte GmbH since 2024. Any Austrian seat. Wien keeps PLZ 1010-1230.
 - The wizard writes the founder card and a Team page for every current employee (photo, personal data, hire date, position, current work), source `onboarding`.
 - The sandrasteve draft in the wizard and `demo-write --accept-demo` both keep Alex Berger and Sam Hofer. An empty extra card is refused.
 - Clippy `-D warnings` is clean on setupcraft after the team page.

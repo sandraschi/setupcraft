@@ -10,7 +10,7 @@
 
 **Worum geht es?** SetupCraft ist der Gruendungswizard fuer eine kleine oesterreichische **GmbH oder FlexKapG** auf einem PC. Ideal fuer die Kaffeehausphase: Melange bestellen, in Ruhe die Gruendungsberatung lesen, dann erst Firma, Geschaeftsfuehrung und aktuelles Team eintragen. SetupCraft prueft das Dossier, schreibt das Onboarding-Paket (je eine Startdatei pro Backoffice-Craft plus Beraterpaket) und veroeffentlicht `company.onboarded`-Bus-Events, die SMBCraft in SQLite importiert. Jede kleine oesterreichische GmbH oder FlexKapG passt; **sandrasteve GmbH ist nur die beschriftete Demo** - keine eingetragene Gesellschaft, versprochen.
 
-> Wer einen generischen Firmengenerator erwartet: Hier gibt es Oesterreich pur (GmbH / gruendungsprivilegierte GmbH / FlexKapG, UID, Firmenbuch, PLZ). Deutschland-, EMEA- und US-Spuren sind hinter einem Country Gate geplant - siehe `docs/JURISDICTION_PLAN.md`.
+> Wer einen generischen Firmengenerator erwartet: Hier gibt es Oesterreich pur (GmbH / FlexKapG, UID, Firmenbuch, PLZ). Deutschland-, EMEA- und US-Spuren sind hinter einem Country Gate geplant - siehe `docs/JURISDICTION_PLAN.md`.
 
 ## Fuer wen
 
@@ -22,7 +22,7 @@
 Der Clou ist die **Beratung am Anfang**. Das Fenster fuehrt durch den Gruendungsleitfaden - acht kurze Abschnitte, einer nach dem anderen - und erst danach duerfen Firma, Leitung, Team und Pruefung betreten werden. Wer die Beratung ungelesen ueberspringen will, wird freundlich, aber bestimmt zurueck auf den Stuhl gebeten. Der Notar dankt, die Steuerberatung auch.
 
 1. **Willkommen:** Leere Firma (Sitz Graz, du ersetzt jeden Wert) oder Beispiel sandrasteve ansehen. Dazu der ehrliche Hinweis fuer Einzelunternehmen (AT) und UK/US-Gruendungen.
-2. **Beratung:** Acht Abschnitte lesen - Kapitalfloors (GmbH ab 35.000 Euro, privilegiert und FlexKapG ab 10.000), Notar, Firmenbuch, Bankbestaetigung, GSVG/ASVG-Frage bei Geschaeftsfuehrer-Gesellschaftern, Mitarbeiter vs. Berater, und was dieses Programm alles *nicht* einreicht. Erst wenn alle acht gelesen sind, geht es weiter.
+2. **Beratung:** Acht Abschnitte lesen - Kapitalfloors (GmbH und FlexKapG ab 10.000 Euro, davon 5.000 bar, seit 2024), Notar, Firmenbuch, Bankbestaetigung, GSVG/ASVG-Frage bei Geschaeftsfuehrer-Gesellschaftern, Mitarbeiter vs. Berater, und was dieses Programm alles *nicht* einreicht. Erst wenn alle acht gelesen sind, geht es weiter.
 3. **Firma:** Rechtsform anklicken (setzt die gesetzlichen Mindestbetraege, hoeher ist erlaubt), Name, Sitz, Gericht, FN, UID, OeNACE, Finanzamt, WKO, Kontakt, Gruendungsdatum, Kapital, Bank, IBAN.
 4. **Leitung:** Die Geschaeftsfuehrung - Gesellschafter mit ASVG-Lohn. Name, SVNR, Adresse, Foto-Dateiname (nur der Name, keine Gesichtserkennung), Funktion und aktuelle Arbeit.
 5. **Team:** Die erste Mannschaft, Quelle `onboarding`. Jede Karte braucht Foto, SVNR, Adresse, Eintritt, Funktion und aktuelle Arbeit. Eine leere Extra-Karte wird vor dem Schreiben abgewiesen. Wer nach dem Go-live kommt, gehoert nach HireCraft.

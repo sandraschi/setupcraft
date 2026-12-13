@@ -12,8 +12,9 @@ use std::path::PathBuf;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum FormChoice {
+    /// GmbH. Since 1 January 2024 no new gruendungsprivilegierte GmbH can be founded, so this
+    /// founding wizard offers no privileged choice.
     Full,
-    Privileged,
     Flex,
 }
 
@@ -157,7 +158,7 @@ pub fn smoke() -> Result<String, String> {
 pub fn template_draft() -> Draft {
     Draft {
         example: false,
-        form: FormChoice::Privileged,
+        form: FormChoice::Full,
         name: "Meine GmbH".into(),
         street: "Straße 1".into(),
         plz: "8010".into(),
@@ -197,7 +198,7 @@ pub fn template_draft() -> Draft {
 pub fn demo_draft() -> Draft {
     Draft {
         example: true,
-        form: FormChoice::Privileged,
+        form: FormChoice::Full,
         name: "sandrasteve GmbH".into(),
         street: "Mariahilfer Straße 1".into(),
         plz: "1060".into(),
@@ -242,7 +243,6 @@ pub fn dossier_from_draft(draft: &Draft, acknowledged: bool) -> Result<Dossier, 
     };
     let (legal_form, mode) = match draft.form {
         FormChoice::Full => ("GmbH", CapitalMode::Full),
-        FormChoice::Privileged => ("GmbH", CapitalMode::Privileged),
         FormChoice::Flex => ("FlexKapG", CapitalMode::Flex),
     };
     let mut people = base.people;
@@ -448,12 +448,9 @@ fn parse_hours(input: &str) -> Result<i64, String> {
 }
 
 fn apply_floor(draft: &mut Draft) {
+    // GmbH and FlexKapG share the same floor since 1 January 2024.
     match draft.form {
-        FormChoice::Full => {
-            draft.subscribed_eur = "35000".into();
-            draft.paid_eur = "17500".into();
-        }
-        FormChoice::Privileged | FormChoice::Flex => {
+        FormChoice::Full | FormChoice::Flex => {
             draft.subscribed_eur = "10000".into();
             draft.paid_eur = "5000".into();
         }
@@ -736,7 +733,7 @@ impl Wizard {
             ui.add_space(4.0);
             prose(
                 ui,
-                "Dieses Standalone-Dossier erzeugt österreichische Kapitalgesellschaften (GmbH, gründungsprivilegierte GmbH, FlexKapG / FlexCo).\n\nFür AT Einzelunternehmen (EPU / WKO / SVS / EAR), UK (Sole Trader, UK Ltd) und US (Single/Multi-Member LLC, Delaware C-Corp + 83(b) + Cap Table) verwenden Sie in SMBCraft den Bereich Executive > SetupCraft (Founding).",
+                "Dieses Standalone-Dossier erzeugt österreichische Kapitalgesellschaften (GmbH, FlexKapG / FlexCo).\n\nFür AT Einzelunternehmen (EPU / WKO / SVS / EAR), UK (Sole Trader, UK Ltd) und US (Single/Multi-Member LLC, Delaware C-Corp + 83(b) + Cap Table) verwenden Sie in SMBCraft den Bereich Executive > SetupCraft (Founding).",
             );
         });
     }
@@ -781,13 +778,7 @@ impl Wizard {
                 ui,
                 FormChoice::Full,
                 "GmbH",
-                "Stammkapital ab 35.000 Euro, einbezahlt ab 17.500.",
-            );
-            self.form_choice(
-                ui,
-                FormChoice::Privileged,
-                "GmbH, privilegiert",
-                "10.000 Euro für zehn Jahre, danach aufstocken.",
+                "Stammkapital ab 10.000 Euro, davon mindestens 5.000 bar einbezahlt (seit Jänner 2024).",
             );
             self.form_choice(
                 ui,

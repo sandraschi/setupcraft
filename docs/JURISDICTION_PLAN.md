@@ -34,6 +34,7 @@ Widen SetupCraft from an Austria-only wizard into a multi-jurisdiction company f
   - `opening_lines(&Dossier) -> Result<Vec<OpeningLine>>` (jurisdiction chart of accounts: AT EKR, DE SKR03/SKR04, US GAAP)
   - `render_imprint(&Dossier) -> Result<String>` (AT Impressum / DE § 5 DDG + § 35a GmbHG / US corporate notice)
   - `demo_dossier() -> Dossier` + `startup_template() -> Dossier`
+  - `shareholder_account_rule() -> Option<GvkRule>` (added 2026-12-14): the jurisdiction's rule for shareholder current accounts. AT returns the § 8 Abs. 2a KStG rule (EUR 50,000 threshold at the Bilanzstichtag, 27.5 % KESt, fiscal years ending from 2027); DE and all others return `None`, and the suite hides the feature. Design: `mcp-central-docs/projects/craft-fleet-expansion/specs/2026-12-14-gesellschafter-verrechnungskonto-design.md`
 - Move current Austria logic cleanly into `jurisdictions/at.rs` with zero behavioral changes.
 
 ### 1.2 Wizard & CLI (`setupcraft`)

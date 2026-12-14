@@ -145,6 +145,7 @@ Founding people have `source: onboarding`. Later hires have `source: hirecraft` 
 - A second PC
 - Lohnverrechnung. A later `lohncraft` reads a complete card and a locked TeamCraft month. ELDA and FinanzOnline stay with the Buchhaltungsfirma
 - Filing with the Firmenbuch
+- Shareholder data for the Verrechnungskonto watch (planned 2026-12-14, Austrian § 8 Abs. 2a KStG): direct or indirect holding with percent, "natural person" flag, and a list of nahestehende Personen confirmed by a person, on the Leitung and Team pages; the review page shows the company's first in-scope Bilanzstichtag (fiscal years ending in 2027; a year ending 31.1. means 31.1.2027); a short "Verrechnungskonto ab 2027" section in the Gruendung guide; buchcraft seed with one shareholder account per shareholder or related person. Suite design: `mcp-central-docs/projects/craft-fleet-expansion/specs/2026-12-14-gesellschafter-verrechnungskonto-design.md`, section 4.4
 
 ## Acceptance already covered
 

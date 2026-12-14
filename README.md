@@ -74,6 +74,7 @@ cargo run -- -- wizard --smoke
 | Craft floor (`scripts/craft-floor.ps1`) | Planned (25 gaps, single-crate layout; `Floor = $false` until Tier 2) |
 | Country gate (Page 0), DE track, `JurisdictionProfile` | Planned (`docs/JURISDICTION_PLAN.md`) |
 | Advisor personas, LLM chat dock, speech | Planned (vision in `docs/PRD.md`) |
+| Shareholder holdings, related persons and first Verrechnungskonto Stichtag (Austrian § 8 Abs. 2a KStG, from fiscal years ending in 2027) | Planned 2026-12-14 (`docs/PRD.md`, Not built; suite design in mcp-central-docs `specs/2026-12-14-gesellschafter-verrechnungskonto-design.md`) |
 | Tests | 6 unit tests (`cargo test`) |
 
 ## Roadmap

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs (2026-12-14): planned shareholder data for the Verrechnungskonto watch (Austrian § 8 Abs. 2a KStG): PRD "Not built" entry, README status row, `shareholder_account_rule()` in the `JurisdictionProfile` plan. Design only; no code changed.
+
 ## 0.2.0 - 2026-12-12
 
 - Bus publish: `publish_to_bus()` emits 8 atomic events (`smbcraft/company.onboarded` plus targeted seeds for buchcraft, teamcraft, billcraft, contractcraft, taskcraft, assetcraft, wikicraft) on `apply`, `demo-write`, `publish`, and wizard finish. SMBCraft imports `company.onboarded` into SQLite.

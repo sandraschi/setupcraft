@@ -43,6 +43,13 @@ and the dossier tools; writing the package or sending bus events waits for your 
 it does not replace the notary or the Steuerberater. The model is set in Window > LLM & Chat
 Settings (local by default).
 
+### Founding desk (views 7-10)
+
+The founding desk works alongside the wizard and covers Austria, the UK and the US. **Legal form** sets the company name, country, currency and founder mode (solo or with mates), compares the legal forms (capital, liability, tax, accounting, pitfalls) and ticks off the filing checklist. **Craft apps** shows which craft app you need at each stage. **Cap table** lists the founder grants with vesting and cliff, how much has vested today, the paid-in capital and the US 83(b) mark; it exports to CSV. **Funding** covers runway with the true employer cost (Austria: 14 salaries plus Lohnnebenkosten), how a Wandeldarlehen or SAFE converts, and the grant programs to queue; it exports a startup pack as HTML for investors, grant offices and the Steuerberater. Exports go to `Documents\SetupCraft`.
+
+**Hand over to SMBCraft** (Legal form view, or Founding > Hand over) sends one `company.founding` event. SMBCraft then sets jurisdiction and currency, carries over the checklist, imports the cap table and turns queued grants into tasks. The desk is saved in `%LOCALAPPDATA%\setupcraft\desk.json`. MCP: `setup_desk_*`, `setup_grant_*`, `setup_sim_set`, `setup_legal_forms`, `setup_employer_cost`, `setup_dilution`, `setup_grants`.
+
+All of this is orientation, not legal or tax advice.
 ### CLI
 
 ```powershell

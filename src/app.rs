@@ -2,6 +2,8 @@
 //! views; menus, zoom, skins, language, Help Center and the command palette
 //! come from the shell like in every other back-office craft.
 
+use crate::desk::Desk;
+use crate::desk_ui::{self, DeskUi};
 use crate::tools;
 use crate::wizard::{Page, Wizard, DESCRIPTION};
 use craft_biz::bus::Bus;
@@ -13,7 +15,9 @@ use egui::Ui;
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
-pub const VIEWS: usize = Page::ALL.len();
+/// The founding desk views follow the six wizard steps.
+pub const DESK0: usize = Page::ALL.len();
+pub const VIEWS: usize = DESK0 + desk_ui::COUNT;
 
 /// Where each tool is done in the window (craft_biz_ui::coverage).
 pub const COVERAGE: &[(&str, &str)] = &[
@@ -41,6 +45,29 @@ pub const COVERAGE: &[(&str, &str)] = &[
         "setup_demo_write",
         "File > Open sandrasteve demo, then Write package",
     ),
+    ("setup_desk_status", "Desk views and Founding > Desk status"),
+    (
+        "setup_desk_set",
+        "Legal form view: name, country, mode, form",
+    ),
+    ("setup_desk_check", "Legal form view: checklist ticks"),
+    ("setup_grant_add", "Cap table view: New grant"),
+    ("setup_grant_remove", "Cap table view: Remove"),
+    ("setup_grant_toggle_83b", "Cap table view: 83(b) column"),
+    ("setup_sim_set", "Funding view: runway and note inputs"),
+    ("setup_grant_queue", "Funding view: Queue"),
+    ("setup_legal_forms", "Legal form view: form cards and facts"),
+    ("setup_employer_cost", "Funding view: true cost per hire"),
+    ("setup_dilution", "Funding view: convertible note"),
+    ("setup_grants", "Funding view: grant programs"),
+    (
+        "setup_desk_export",
+        "Cap table view: CSV; Funding view: Startup pack",
+    ),
+    (
+        "setup_desk_publish",
+        "Legal form view: Hand over to SMBCraft, Founding > Hand over",
+    ),
 ];
 
 pub struct SetupApp {
@@ -50,14 +77,21 @@ pub struct SetupApp {
     /// the user navigated (rail, menu, palette); the same view means the
     /// wizard may have moved itself (Next / Back) and the rail must follow.
     last_view: usize,
+    desk: DeskUi,
 }
 
 impl SetupApp {
     pub fn new(bus: Bus) -> SetupApp {
+        SetupApp::with_desk(bus, Desk::default_path())
+    }
+
+    /// Same as [`SetupApp::new`] with the founding desk in another file.
+    pub fn with_desk(bus: Bus, desk: PathBuf) -> SetupApp {
         SetupApp {
             wizard: Wizard::default(),
             bus,
             last_view: 0,
+            desk: DeskUi::load(desk),
         }
     }
 
@@ -110,10 +144,16 @@ impl SuiteApp for SetupApp {
             }
             return Ok(v);
         }
-        tools::call(tool, args)
+        let r = tools::call(tool, args);
+        // Desk tools write the desk file; show their result at once.
+        if args.get("desk").is_none() {
+            self.desk.reload();
+        }
+        r
     }
 
     fn reload(&mut self) -> Result<(), String> {
+        self.desk.reload();
         Ok(())
     }
 
@@ -127,7 +167,7 @@ impl SuiteApp for SetupApp {
             ("5", f.t("Team", "Team")),
             ("6", f.t("Prüfen", "Review")),
         ];
-        labels
+        let mut nav: Vec<NavEntry> = labels
             .iter()
             .enumerate()
             .map(|(i, (icon, label))| {
@@ -140,10 +180,33 @@ impl SuiteApp for SetupApp {
                 }
                 e
             })
-            .collect()
+            .collect();
+        let (done, _) = self.desk.desk.checklist_progress();
+        let desk = [
+            ("7", f.t("Rechtsform", "Legal form")),
+            ("8", f.t("Craft-Apps", "Craft apps")),
+            ("9", f.t("Cap Table", "Cap table")),
+            ("10", f.t("Finanzierung", "Funding")),
+        ];
+        for (i, (icon, label)) in desk.iter().enumerate() {
+            let mut e = NavEntry::new(icon, *label).view(DESK0 + i);
+            if i == 0 {
+                e = e.group(f.t("Gründungsdesk", "Founding desk"));
+                if done > 0 {
+                    e = e.badge(done, Tone::Ok);
+                }
+            }
+            nav.push(e);
+        }
+        nav
     }
 
     fn view(&mut self, ui: &mut Ui, view: usize, f: &mut Frame) {
+        if view >= DESK0 {
+            self.desk.show(ui, view - DESK0, &self.bus, f);
+            self.last_view = view;
+            return;
+        }
         if view != self.last_view {
             self.wizard.goto(Page::from_index(view));
         }
@@ -175,6 +238,10 @@ impl SuiteApp for SetupApp {
                 ("company.tasks", "TaskCraft: the founding to-do list"),
                 ("company.machine", "AssetCraft: the first machine"),
                 ("company.handbook", "WikiCraft: the company handbook"),
+                (
+                    "company.founding",
+                    "SMBCraft: jurisdiction, legal form, checklist, cap table, grant applications",
+                ),
             ],
         )
     }
@@ -191,7 +258,8 @@ impl SuiteApp for SetupApp {
         } else {
             "read the guide first"
         };
-        format!("guide {read}/{total} | {forms} | {kind}")
+        let (done, steps) = self.desk.desk.checklist_progress();
+        format!("guide {read}/{total} | {forms} | {kind} | desk {done}/{steps}")
     }
 
     fn smoke_tool(&self) -> &'static str {
@@ -219,6 +287,15 @@ impl SuiteApp for SetupApp {
                         "setup_prepare",
                         json!({}),
                     ),
+                    Item::run(
+                        f.t("Desk-Status", "Desk status"),
+                        "setup_desk_status",
+                        json!({}),
+                    ),
+                    Item::action(
+                        f.t("An SMBCraft übergeben", "Hand over to SMBCraft"),
+                        "app.publish",
+                    ),
                 ],
             )
             .id("founding")],
@@ -235,6 +312,10 @@ impl SuiteApp for SetupApp {
             "app.demo" => {
                 self.wizard.start_demo();
                 f.goto(Page::Advice.index());
+            }
+            "app.publish" => {
+                self.desk.publish(&self.bus, f);
+                f.goto(DESK0 + desk_ui::FORM);
             }
             _ => {}
         }
@@ -261,7 +342,14 @@ impl SuiteApp for SetupApp {
     }
 
     /// Where the user is in the wizard, so the chat can explain the step.
-    fn chat_selection(&mut self, _view: usize) -> Option<Value> {
+    fn chat_selection(&mut self, view: usize) -> Option<Value> {
+        if view >= DESK0 {
+            let names = ["legal_form", "craft_apps", "cap_table", "funding"];
+            return Some(json!({
+                "desk_view": names.get(view - DESK0).copied().unwrap_or("desk"),
+                "desk": self.desk.desk.status(),
+            }));
+        }
         let (read, total, open) = self.wizard.progress();
         Some(json!({
             "step": format!("{:?}", self.wizard.page()),

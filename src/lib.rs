@@ -8,6 +8,8 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 pub mod app;
+pub mod desk;
+pub mod desk_ui;
 pub mod tools;
 pub mod wizard;
 

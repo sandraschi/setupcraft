@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Window on the craft-biz-ui suite shell (2026-12-16): the six wizard steps are the views of the standard craft window, replacing the old bookend bar. New with it: the full menu bar (File, Edit, View, Founding, Window, Help), skins under View > Interface Theme, the tabbed Help Center filled from HELP.md, Project Files & Docs, the command palette and the signals dock. The guide gate is kept: Company, Management, Team and Review open after all eight sections are read; navigating there earlier opens the guide with a notice. Window options as in every craft: `--lang`, `--dark`/`--light`, `--skin`, `--view`, `--zoom`, `--size`, `--screenshot`, `--smoke`.
+- MCP server: `setupcraft mcp` (stdio, craft-biz MCP loop) with nine tools that run the CLI code path: `setup_status`, `setup_prepare`, `setup_template`, `setup_acknowledge`, `setup_dry_run`, `setup_fingerprint`, `setup_apply`, `setup_publish`, `setup_demo_write`. Readers carry `readOnlyHint`.
+
 - Docs (2026-12-14): planned shareholder data for the Verrechnungskonto watch (Austrian § 8 Abs. 2a KStG): PRD "Not built" entry, README status row, `shareholder_account_rule()` in the `JurisdictionProfile` plan. Design only; no code changed.
 
 ## 0.2.0 - 2026-12-12

@@ -5,9 +5,7 @@ use craft_biz::company::{
     self, Capital, CapitalMode, Company, Dossier, EmploymentKind, Person, PersonSource, Portrait,
     Preparation, Role, Vendor,
 };
-use craft_biz_ui::bookend::{self, Bar, Spec};
-use craft_biz_ui::menu::Item;
-use craft_biz_ui::{shell, theme, widgets};
+use craft_biz_ui::{theme, widgets};
 use std::path::PathBuf;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -73,8 +71,9 @@ pub struct StaffCard {
     pub hours: String,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Page {
+/// The wizard's steps, in order. The suite shell shows one view per step.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Page {
     Welcome,
     Advice,
     Company,
@@ -83,6 +82,28 @@ enum Page {
     Review,
 }
 
+impl Page {
+    pub const ALL: [Page; 6] = [
+        Page::Welcome,
+        Page::Advice,
+        Page::Company,
+        Page::Person,
+        Page::Team,
+        Page::Review,
+    ];
+
+    pub fn index(self) -> usize {
+        Page::ALL.iter().position(|p| *p == self).unwrap_or(0)
+    }
+
+    pub fn from_index(i: usize) -> Page {
+        Page::ALL.get(i).copied().unwrap_or(Page::Welcome)
+    }
+}
+
+/// The wizard's state: one draft company and how far the user got. The window
+/// chrome (menus, zoom, theme, skins, Help) comes from the craft-biz-ui suite
+/// shell; see `crate::app`.
 pub struct Wizard {
     page: Page,
     advice_at: usize,
@@ -92,12 +113,6 @@ pub struct Wizard {
     staff_at: usize,
     notice: String,
     fingerprint: String,
-    booted: bool,
-    dark: bool,
-    /// Craft chrome: File / Edit / View / Window / Help bar, Ctrl+K palette, Help dialogs.
-    bar: Bar,
-    zoom: f32,
-    lang_de: bool,
 }
 
 impl Default for Wizard {
@@ -112,33 +127,12 @@ impl Default for Wizard {
             staff_at: 0,
             notice: String::new(),
             fingerprint: String::new(),
-            booted: false,
-            dark: false,
-            bar: Bar::new(),
-            zoom: 1.1,
-            lang_de: true,
         }
     }
 }
 
-const DESCRIPTION: &str =
+pub const DESCRIPTION: &str =
     "Founding wizard: one Austrian GmbH or FlexKapG dossier, Beraterpaket and SMBCraft seed.";
-
-pub fn run() -> Result<(), String> {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1080.0, 740.0])
-            .with_min_inner_size([860.0, 560.0])
-            .with_title("Wizard of Crafts"),
-        ..Default::default()
-    };
-    eframe::run_native(
-        "Wizard of Crafts",
-        options,
-        Box::new(|_cc| Ok(Box::new(Wizard::default()))),
-    )
-    .map_err(|err| err.to_string())
-}
 
 /// Headless check: the sandrasteve draft still builds a valid demo dossier.
 pub fn smoke() -> Result<String, String> {
@@ -151,7 +145,6 @@ pub fn smoke() -> Result<String, String> {
     if !fp.contains("vendor=demo") {
         return Err(fp);
     }
-    bookend::smoke("SetupCraft", env!("CARGO_PKG_VERSION"), DESCRIPTION)?;
     Ok(fp)
 }
 
@@ -457,208 +450,87 @@ fn apply_floor(draft: &mut Draft) {
     }
 }
 
-impl eframe::App for Wizard {
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.boot(ui.ctx());
-        self.paint_menu(ui);
-        let t = theme::current(ui.ctx());
-        let bar = egui::Frame::new()
-            .fill(t.surface)
-            .inner_margin(egui::Margin::symmetric(16, 10));
-        egui::Panel::top("wizard_top").frame(bar).show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(
-                    egui::RichText::new("Wizard of Crafts")
-                        .family(theme::semibold())
-                        .size(20.0),
-                );
-                ui.label(
-                    egui::RichText::new("Lesen, dann die eigene Firma eintragen.")
-                        .color(t.text_weak),
-                );
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let lbl = if self.dark { "Light" } else { "Dark" };
-                    if ui.button(lbl).clicked() {
-                        self.dark = !self.dark;
-                        theme::apply(ui.ctx(), self.dark);
-                    }
-                });
-            });
-        });
-        egui::Panel::bottom("wizard_nav")
-            .frame(
-                egui::Frame::new()
-                    .fill(t.surface)
-                    .inner_margin(egui::Margin::symmetric(16, 10)),
-            )
-            .show(ui, |ui| self.buttons(ui));
-        egui::Panel::left("wizard_rail")
-            .exact_size(232.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(t.surface)
-                    .inner_margin(egui::Margin::same(12)),
-            )
-            .show(ui, |ui| self.rail(ui));
-        egui::CentralPanel::default()
-            .frame(
-                egui::Frame::new()
-                    .fill(t.canvas)
-                    .inner_margin(egui::Margin::same(24)),
-            )
-            .show(ui, |ui| {
-                if !self.notice.is_empty() {
-                    let (fg, bg) = theme::tone_colors(theme::Tone::Info, t.dark);
-                    egui::Frame::new()
-                        .fill(bg)
-                        .corner_radius(egui::CornerRadius::same(8))
-                        .inner_margin(egui::Margin::same(12))
-                        .show(ui, |ui| {
-                            ui.label(egui::RichText::new(&self.notice).color(fg).size(15.0));
-                        });
-                    ui.add_space(12.0);
-                }
-                egui::ScrollArea::vertical()
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        let width = ui.available_width().min(720.0);
-                        ui.set_min_width(width);
-                        ui.set_max_width(width);
-                        self.body(ui);
-                    });
-            });
-    }
-}
-
 impl Wizard {
     fn advice_done(&self) -> bool {
         !self.seen.is_empty() && self.seen.iter().all(|seen| *seen)
     }
 
-    fn boot(&mut self, ctx: &egui::Context) {
-        if self.booted {
-            return;
-        }
-        theme::install_fonts(ctx);
-        theme::apply(ctx, self.dark);
-        ctx.set_zoom_factor(self.zoom);
-        self.booted = true;
+    /// The step on screen.
+    pub fn page(&self) -> Page {
+        self.page
     }
 
-    /// The standard Craft bookend bar. Zoom (Ctrl+wheel, Ctrl+plus/minus), theme,
-    /// language, Ctrl+K palette and the five Help dialogs come from `craft-biz-ui`.
-    fn paint_menu(&mut self, ui: &mut egui::Ui) {
-        let de = self.lang_de;
-        let docs = bookend::repo_docs(env!("CARGO_MANIFEST_DIR"));
-        let pages = [
-            (Page::Welcome, "view.welcome", "Willkommen", "Welcome"),
-            (Page::Advice, "view.advice", "Beratung", "Guide"),
-            (Page::Company, "view.company", "Firma", "Company"),
-            (Page::Person, "view.person", "Leitung", "Management"),
-            (Page::Team, "view.team", "Team", "Team"),
-            (Page::Review, "view.review", "Pruefen", "Review"),
-        ];
-        let view = pages
-            .iter()
-            .map(|(page, id, g, e)| {
-                Item::action(bookend::t(de, g, e), id).checked(self.page == *page)
-            })
-            .collect();
-        let spec = Spec {
-            name: "SetupCraft",
-            version: env!("CARGO_PKG_VERSION"),
-            description: DESCRIPTION,
-            repository: "https://github.com/sandraschi/setupcraft",
-            docs: &docs,
-            dark: self.dark,
-            zoom: self.zoom,
-            lang_de: de,
-            file: vec![
-                Item::action(
-                    bookend::t(de, "Leere Firma beginnen", "New blank company"),
-                    "app.template",
-                ),
-                Item::action(
-                    bookend::t(de, "Beispiel sandrasteve oeffnen", "Open sandrasteve demo"),
-                    "app.demo",
-                ),
-            ],
-            view,
-            middle: Vec::new(),
-        };
-        let change = self.bar.show(ui, &spec);
-        if let Some(dark) = change.dark {
-            self.dark = dark;
-        }
-        if let Some(zoom) = change.zoom {
-            self.zoom = zoom;
-        }
-        if let Some(lang_de) = change.lang_de {
-            self.lang_de = lang_de;
-        }
-        let Some(action) = change.action else {
-            return;
-        };
-        match action.as_str() {
-            "app.template" => {
-                self.draft = template_draft();
-                self.page = Page::Advice;
+    /// Go to a step. The forms stay closed until every guide section was read;
+    /// then the guide opens instead and a notice says why.
+    pub fn goto(&mut self, page: Page) {
+        if self.page_allowed(page) {
+            if page != self.page {
                 self.notice.clear();
             }
-            "app.demo" => {
-                self.draft = demo_draft();
-                self.page = Page::Advice;
-                self.notice.clear();
-            }
-            id => {
-                if let Some((page, ..)) = pages.iter().find(|(_, pid, ..)| *pid == id) {
-                    if self.page_allowed(*page) {
-                        self.page = *page;
-                        self.notice.clear();
-                    } else {
-                        self.notice =
-                            "Bitte zuerst alle acht Abschnitte der Beratung lesen.".into();
-                    }
-                }
-            }
-        }
-    }
-
-    fn rail(&mut self, ui: &mut egui::Ui) {
-        shell::nav_caption(ui, "Ablauf");
-        let pages = [
-            (Page::Welcome, "1", "Willkommen"),
-            (Page::Advice, "2", "Beratung"),
-            (Page::Company, "3", "Firma"),
-            (Page::Person, "4", "Leitung"),
-            (Page::Team, "5", "Team"),
-            (Page::Review, "6", "Prüfen"),
-        ];
-        let read = self.seen.iter().filter(|seen| **seen).count();
-        for (page, icon, label) in pages {
-            let badge = if page == Page::Advice && read > 0 {
-                Some((read, theme::Tone::Ok))
-            } else {
-                None
-            };
-            let resp = shell::nav_item(ui, icon, label, self.page == page, badge);
-            if resp.clicked() {
-                if self.page_allowed(page) {
-                    self.page = page;
-                    self.notice.clear();
-                } else {
-                    self.notice = "Bitte zuerst alle acht Abschnitte der Beratung lesen.".into();
-                }
-            }
-        }
-        ui.add_space(16.0);
-        let weak = theme::current(ui.ctx()).text_weak;
-        let note = if self.draft.example {
-            "Beispiel sandrasteve. Keine eingetragene Firma."
+            self.page = page;
         } else {
-            "Eigene Firma. Die Vorlage sitzt in Graz."
-        };
-        ui.label(egui::RichText::new(note).color(weak).size(13.0));
+            self.page = Page::Advice;
+            self.notice = "Bitte zuerst alle acht Abschnitte der Beratung lesen.".into();
+        }
+    }
+
+    /// Guide sections read so far, and whether the forms are open.
+    pub fn progress(&self) -> (usize, usize, bool) {
+        let read = self.seen.iter().filter(|s| **s).count();
+        (read, self.seen.len(), self.advice_done())
+    }
+
+    /// Is the draft the labelled sandrasteve demo?
+    pub fn is_example(&self) -> bool {
+        self.draft.example
+    }
+
+    /// File > New blank company.
+    pub fn start_blank(&mut self) {
+        self.draft = template_draft();
+        self.page = Page::Advice;
+        self.notice.clear();
+    }
+
+    /// File > Open sandrasteve demo.
+    pub fn start_demo(&mut self) {
+        self.draft = demo_draft();
+        self.page = Page::Advice;
+        self.notice.clear();
+    }
+
+    /// The last fingerprint the Review step computed or wrote.
+    pub fn fingerprint(&self) -> &str {
+        &self.fingerprint
+    }
+
+    /// One step of the wizard into the shell's central panel: notice, the
+    /// step's page in a 720 pt reading column, then Back / Next.
+    pub fn show_page(&mut self, ui: &mut egui::Ui) {
+        let t = theme::current(ui.ctx());
+        if !self.notice.is_empty() {
+            let (fg, bg) = theme::tone_colors(theme::Tone::Info, t.dark);
+            egui::Frame::new()
+                .fill(bg)
+                .corner_radius(egui::CornerRadius::same(8))
+                .inner_margin(egui::Margin::same(12))
+                .show(ui, |ui| {
+                    ui.label(egui::RichText::new(&self.notice).color(fg).size(15.0));
+                });
+            ui.add_space(12.0);
+        }
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let width = ui.available_width().min(720.0);
+                ui.set_min_width(width);
+                ui.set_max_width(width);
+                self.body(ui);
+                ui.add_space(20.0);
+                ui.separator();
+                ui.add_space(8.0);
+                self.buttons(ui);
+            });
     }
 
     fn page_allowed(&self, page: Page) -> bool {

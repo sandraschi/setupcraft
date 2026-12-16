@@ -29,8 +29,14 @@ SMBCraft. It files nothing with any authority.
 
 ### In the window
 
-The wizard pages run in order; the bookend menu bar (File, Edit, View, Window, Help), Ctrl+K,
-Ctrl+wheel zoom and a dark/light switch are always there. The page text is German only so far.
+The wizard pages run in order in the craft suite window: the steps sit in the left rail, Back and
+Next under each page. Company, Management, Team and Review open once all eight guide sections
+are read. The menu bar (File, Edit, View, Founding, Window, Help), Ctrl+K, Ctrl+wheel zoom,
+View > Interface Theme (Standard Dark, Standard Light and eleven skins) and View > Language are
+always there. The page text is German only so far.
+
+File > New blank company and File > Open sandrasteve demo start over; Founding > Status shows
+how far you are.
 
 ### CLI
 
@@ -45,7 +51,10 @@ Also `dry-run`, `fingerprint`, `publish` and `demo-write --accept-demo`.
 
 ### MCP
 
-No MCP server yet (as of 2026-12-13); it is part of the next tier.
+`setupcraft mcp` serves the same commands over stdio (MCP 2026-07-28): `setup_status`,
+`setup_prepare`, `setup_template`, `setup_acknowledge`, `setup_dry_run`, `setup_fingerprint`,
+`setup_apply`, `setup_publish` and `setup_demo_write`. Status, prepare, dry-run and fingerprint
+only read; the others write files or bus events.
 
 ## Tips & Tricks
 
@@ -71,8 +80,8 @@ No MCP server yet (as of 2026-12-13); it is part of the next tier.
 
 From the README and `docs/PRD.md` (as of 2026-12-13):
 
-- Tier 2: the craft floor green, a workspace split, the full menu bar standard, a chat dock and
-  an MCP server.
+- Tier 2: the craft floor green, a workspace split and a chat dock. (Done 2026-12-16: the full
+  menu bar standard on the suite shell, skins, and the MCP server.)
 - Tier 3: a Country Gate page and the advisor personas.
 - Tier 4: the German track and speech input; later EMEA and US company forms.
 - Payroll stays out; a later LohnCraft will read the employee card.

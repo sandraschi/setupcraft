@@ -7,7 +7,12 @@ use craft_biz::company::{self, ApplyReport, Dossier};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
+pub mod app;
+pub mod tools;
 pub mod wizard;
+
+#[cfg(test)]
+mod window_tests;
 
 /// One event delivered to the local craft-biz / SMB file bus.
 #[derive(Debug, Clone, PartialEq, Eq)]

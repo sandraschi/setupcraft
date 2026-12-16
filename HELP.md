@@ -38,6 +38,11 @@ always there. The page text is German only so far.
 File > New blank company and File > Open sandrasteve demo start over; Founding > Status shows
 how far you are.
 
+Window > Chat (Ctrl+J) opens the chat dock. It knows which step you are on and can read the guide
+and the dossier tools; writing the package or sending bus events waits for your Allow. It explains,
+it does not replace the notary or the Steuerberater. The model is set in Window > LLM & Chat
+Settings (local by default).
+
 ### CLI
 
 ```powershell

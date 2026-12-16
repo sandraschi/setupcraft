@@ -85,6 +85,15 @@ fn nav_lists_every_view_and_the_guide_gates_the_forms() {
 }
 
 #[test]
+fn chat_is_on_and_sees_the_wizard_step() {
+    let mut app = test_app();
+    assert!(app.chat());
+    let sel = app.chat_selection(0).unwrap();
+    assert_eq!(sel["step"], json!("Welcome"));
+    assert_eq!(sel["forms_open"], json!(false));
+}
+
+#[test]
 fn smoke_checks_menu_parity_and_glyphs() {
     let mut shell = Shell::new(test_app(), None);
     let out = shell.smoke().unwrap();

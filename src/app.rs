@@ -255,6 +255,22 @@ impl SuiteApp for SetupApp {
         Some(include_str!("../HELP.md"))
     }
 
+    /// Shared chat dock (Window > Chat, Ctrl+J) over the setup_* tools.
+    fn chat(&self) -> bool {
+        true
+    }
+
+    /// Where the user is in the wizard, so the chat can explain the step.
+    fn chat_selection(&mut self, _view: usize) -> Option<Value> {
+        let (read, total, open) = self.wizard.progress();
+        Some(json!({
+            "step": format!("{:?}", self.wizard.page()),
+            "guide_sections_read": format!("{read}/{total}"),
+            "forms_open": open,
+            "demo_company": self.wizard.is_example(),
+        }))
+    }
+
     fn docs(&self) -> Vec<Doc> {
         let root = Self::root();
         vec![

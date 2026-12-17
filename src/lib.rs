@@ -16,6 +16,13 @@ pub mod wizard;
 #[cfg(test)]
 mod window_tests;
 
+/// SetupCraft inside SMBCraft: the same window (wizard and founding desk) as
+/// an embedded suite-shell page, on the default bus and the user's own desk
+/// file, so the desk is the same in both apps.
+pub fn open_embedded() -> craft_biz_ui::app::Shell<app::SetupApp> {
+    craft_biz_ui::app::Shell::new(app::SetupApp::new(Bus::new(Bus::default_root())), None)
+        .embedded()
+}
 /// One event delivered to the local craft-biz / SMB file bus.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BusDelivery {

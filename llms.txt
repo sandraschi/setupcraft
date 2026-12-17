@@ -1,21 +1,25 @@
 # SetupCraft
 
-> Pure-Rust startup founding and onboarding wizard ("The Kaffeehaus Founding Experience") for the SMBCraft / craft-biz backoffice suite.
+> Pure-Rust startup founding and onboarding wizard plus founding desk ("The Kaffeehaus Founding Experience") for the SMBCraft / craft-biz backoffice suite.
 
 ## Summary
-SetupCraft guides founders from an initial idea to a validated company dossier, a `Beraterpaket` for their accountant/notary, 18 per-craft seed files, and live bus events (`company.onboarded`) consumed by `smbcraft` into SQLite. Currently implements Austria (`AT`: GmbH, gruendungsprivilegierte GmbH, FlexKapG); widening to Germany (`DE`), EMEA, and US behind a `JurisdictionProfile` trait with a Country Gate (Page 0) and speech-enabled advisor personas (Aloysius Pfennigfuchser, Dr. Rechtsverdreh, Mia Bürofinder).
+SetupCraft guides founders from an initial idea to a validated company dossier, a `Beraterpaket` for their accountant/notary, 18 per-craft seed files, and live bus events (`company.onboarded`) consumed by `smbcraft` into SQLite. The founding desk adds AT / UK / US legal-form comparison, craft-app stage map, cap table with vesting, funding/runway/grants, CSV and HTML export, and a `company.founding` hand-over to SMBCraft. Runs on the craft-biz-ui suite shell (menu bar, skins, Help Center from HELP.md, command palette, signals dock) with a context-aware chat dock and an MCP stdio server. The wizard dossier is Austria-first (`AT`: GmbH, FlexKapG - both EUR 10,000 / 5,000 since 2024, no privileged founding); widening to Germany (`DE`), EMEA, and US behind a `JurisdictionProfile` trait with a Country Gate (Page 0) and speech-enabled advisor personas (Aloysius Pfennigfuchser, Dr. Rechtsverdreh, Mia Burofinder).
 
 ## Docs
-- [README.md](README.md): Quickstart, CLI verbs, and jurisdiction roadmap. German version: [README.de.md](README.de.md).
-- [docs/PRD.md](docs/PRD.md): Full product spec - AT v0.1 rules + v0.2+ Kaffeehaus vision, speech-enabled advisor personas, and Craft chrome requirements. Part 2 carries the measured status table and Tier 2 acceptance gate.
+- [README.md](README.md): Quickstart, CLI verbs, capabilities, and jurisdiction roadmap. German version: [README.de.md](README.de.md).
+- [HELP.md](HELP.md): Operator help - window, founding desk, CLI, MCP, pitfalls.
+- [docs/PRD.md](docs/PRD.md): Full product spec - AT v0.1 rules + v0.2+ Kaffeehaus vision, speech-enabled advisor personas, and Craft chrome requirements. Part 2 carries the status table and tier gates.
 - [docs/JURISDICTION_PLAN.md](docs/JURISDICTION_PLAN.md): 3-phase plan for Country Gate (incl. LT 2029 Easter egg), `JurisdictionProfile` refactor, DE research/track, and US/EMEA tracks.
 - [HANDOVER.md](HANDOVER.md): Current state, deliberate omissions, and next steps.
 
 ## Key Code
-- `src/main.rs`: CLI + `wizard` / `wizard --smoke` entrypoint.
+- `src/main.rs`: CLI + `wizard` / `wizard --smoke` + `mcp` stdio entrypoint; window options (`--lang`, `--skin`, `--view`, `--screenshot`, `--smoke`).
 - `src/lib.rs`: CLI verbs (`prepare`, `template`, `acknowledge`, `demo-write`, `apply`, `publish`, `dry-run`, `fingerprint`) and `publish_to_bus()` (emits 8 atomic events on `craft_biz::bus::Bus`).
-- `src/wizard.rs`: 6-page egui Wizard of Crafts (`Welcome`, `Advice`, `Company`, `Person`, `Team`, `Review`).
-- Shared domain crate: `../craft-biz/crates/craft-biz/src/company.rs`, `advice.rs`, `bus.rs`.
+- `src/app.rs`: suite-shell SetupApp (six wizard views + four founding desk views).
+- `src/wizard.rs`: Wizard of Crafts pages (`Welcome`, `Advice`, `Company`, `Person`, `Team`, `Review`).
+- `src/desk.rs` / `src/desk_ui.rs`: founding desk state (`%LOCALAPPDATA%\setupcraft\desk.json`) and views (Legal form, Craft apps, Cap table, Funding).
+- `src/tools.rs`: MCP stdio host - 9 core tools + 14 desk tools.
+- Shared domain crate: `craft-biz` v0.3.7 (git dep) - `company.rs`, `advice.rs`, `bus.rs`, `founding.rs`.
 
 ## Verify
 ```powershell

@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-22
+
+- MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
+- Installer: asks you to close a running app before installing or uninstalling.
 
 - Founding desk folded in from SMBCraft (2026-12-16): four views after the wizard steps (Legal form & checklist, Craft apps by stage, Cap table & vesting, Funding with 14x employer cost, convertible note dilution and grants). It keeps its own state in `%LOCALAPPDATA%\setupcraft\desk.json`, exports the cap table as CSV and the startup pack as HTML, and has 14 new MCP tools (readers marked `readOnlyHint`). `setup_desk_publish` / Hand over to SMBCraft sends `company.founding` to SMBCraft. Knowledge tables come from `craft_biz::founding` (craft-biz v0.3.7), shared with SMBCraft. SMBCraft's own copy of the desk goes away in its next commit.
 - Window on the craft-biz-ui suite shell (2026-12-16): the six wizard steps are the views of the standard craft window, replacing the old bookend bar. New with it: the full menu bar (File, Edit, View, Founding, Window, Help), skins under View > Interface Theme, the tabbed Help Center filled from HELP.md, Project Files & Docs, the command palette and the signals dock. The guide gate is kept: Company, Management, Team and Review open after all eight sections are read; navigating there earlier opens the guide with a notice. Window options as in every craft: `--lang`, `--dark`/`--light`, `--skin`, `--view`, `--zoom`, `--size`, `--screenshot`, `--smoke`.

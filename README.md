@@ -6,7 +6,7 @@
 ![Rust stable](https://img.shields.io/badge/rust-stable-orange?logo=rust)
 ![egui 0.37](https://img.shields.io/badge/egui-0.37-green)
 ![Windows x64](https://img.shields.io/badge/platform-Windows%20x64-lightgrey?logo=windows)
-![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue)
+![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-blue)
 
 **What is this for?** SetupCraft is the founding wizard and founding desk for one small Austrian **GmbH or FlexKapG** on one PC, built for the Kaffeehaus planning stage. Read the Gruendung guide first, then enter the company, the founder, and the current team - it validates the dossier, writes the onboarding package (one seed file per back-office craft plus Beraterpaket), and publishes `company.onboarded` bus events that SMBCraft imports into SQLite. The founding desk then covers Austria, the UK and the US: legal-form comparison, cap table with vesting, funding and grants, and employer cost. Any small Austrian GmbH or FlexKapG works; **sandrasteve GmbH is only the labelled demo**.
 
@@ -65,7 +65,7 @@ cargo run -- -- mcp
 
 ## Status
 
-**Version:** 0.2.0 released (2026-12-12); unreleased on master since: founding desk, suite shell, chat dock, MCP server (2026-12-16)
+**Version:** 0.3.0 (2026-12-22)
 **Status:** Wizard of Crafts writes the founder and the current staff. `demo-write` and the wizard demo both keep Alex Berger and Sam Hofer. No craft database is written directly; the other crafts are told over the bus. No Lohnverrechnung.
 
 | Area | State |
@@ -80,7 +80,7 @@ cargo run -- -- mcp
 | MCP server (`setupcraft mcp`) | Implemented (9 core tools + 14 desk tools) |
 | Dark/Light theme and skins | Implemented |
 | AT Einzelunternehmen / UK / US wizard dossier | Partial (founding desk covers these forms for orientation; wizard writes AT GmbH/FlexKapG dossiers only) |
-| `start.ps1`, `start.bat`, `scripts/craft.config.psd1`, `release.ps1`, NSIS script | Partial (vendored; v0.2.0 assets on GitHub; no new release since the desk and MCP) |
+| `start.ps1`, `start.bat`, `scripts/craft.config.psd1`, `release.ps1`, NSIS script | Implemented (vendored; v0.3.0 assets on GitHub) |
 | Craft floor (`scripts/craft-floor.ps1`) | Planned (single-crate layout; `Floor = $false` until Tier 2) |
 | Country gate (Page 0), DE track, `JurisdictionProfile` | Planned (`docs/JURISDICTION_PLAN.md`) |
 | Advisor personas, speech | Planned (vision in `docs/PRD.md`) |

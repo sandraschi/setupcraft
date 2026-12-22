@@ -1,11 +1,22 @@
-# Changelog (0.2.0 only)
+# SetupCraft v0.3.0
 
-## 0.2.0 - 2026-12-12
+Changes since v0.2.0.
 
-- Bus publish: `publish_to_bus()` emits 8 atomic events (`smbcraft/company.onboarded` plus targeted seeds for buchcraft, teamcraft, billcraft, contractcraft, taskcraft, assetcraft, wikicraft) on `apply`, `demo-write`, `publish`, and wizard finish. SMBCraft imports `company.onboarded` into SQLite.
-- Craft chrome: standard Craft bookend bar (File, Edit, View, Window, Help), Ctrl+K palette, Help dialogs, Ctrl+wheel zoom, Dark/Light switch, DE/EN chrome toggle. Page copy stays German when EN is picked.
-- Docs: Two-Part PRD (Kaffeehaus founder story + status/tier spec), multi-jurisdiction plan (Country Gate incl. LT 2029 note, DE/EMEA/US tracks), `llms.txt` agent index.
-- README rewritten: what the app is for, who should use it, what it deliberately does not do, status table, roadmap.
-- Still AT-only (GmbH / gruendungsprivilegierte GmbH / FlexKapG). No installer released yet; no write into the other apps' databases from this crate; no Lohnverrechnung.
+## What is new
 
-Full history: `CHANGELOG.md`.
+- Founding desk: legal form and checklist, craft apps by stage, cap table and vesting, and funding.
+- Founding rules: GmbH capital EUR 10,000 with EUR 5,000 paid in; the abolished privileged founding is gone.
+- MCP server (`setupcraft mcp`) with 9 core tools and 14 founding desk tools.
+- Full craft window: menu bar, skins, Help Center, command palette and chat dock.
+- Can be embedded in SMBCraft.
+- MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
+- Installer: asks you to close a running app before installing or uninstalling.
+
+## Downloads (Windows x64)
+
+- `setupcraft-0.3.0-setup.exe`: installer for your user account, no admin rights needed.
+- `setupcraft.exe`: window, CLI and MCP server in one file.
+- `setupcraft-0.3.0-windows-x64-portable.zip`: the same programs in one folder.
+- `SHA256SUMS.txt`: checksums.
+
+The files are not code-signed. If Windows SmartScreen warns, choose More info > Run anyway.

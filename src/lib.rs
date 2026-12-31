@@ -11,6 +11,7 @@ pub mod app;
 pub mod desk;
 pub mod desk_ui;
 pub mod tools;
+pub mod window;
 pub mod wizard;
 
 #[cfg(test)]

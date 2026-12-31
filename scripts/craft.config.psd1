@@ -6,9 +6,9 @@
     Name        = 'setupcraft'
     Display     = 'SetupCraft'
     AppPackage  = 'setupcraft'
-    AppBin      = 'setupcraft'
-    AppArgs     = @('wizard')
-    AppSmoke    = @('wizard', '--smoke')
+    AppBin      = 'setupcraft-app'
+    AppArgs     = @()
+    AppSmoke    = @('--smoke')
     CliPackage  = 'setupcraft'
     CliBin      = 'setupcraft'
     CliSmoke    = @('prepare')

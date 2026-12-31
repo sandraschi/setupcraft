@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 - 2026-12-31
+
+- Fixed: The programs start on a Windows without the Visual C++ runtime. Before, they needed `VCRUNTIME140.dll` and did not start on a fresh Windows.
+- Fixed: No black console window beside the app. The window is now its own program, `setupcraft-app.exe`; `setupcraft.exe` stays for the command line and MCP.
+- Fixed: Copy and paste work with other programs, and web links open in the browser. Before, neither did.
+- Shared window library updated to craft-biz v0.3.13: clickable groups in the side bar, warning and error text that is readable on every skin, and AI keys kept in the system credential store instead of a plain text file.
+
 ## 0.3.0 - 2026-12-22
 
 - MIT and Apache-2.0 licence files; the source builds from a fresh clone, without a craft-biz checkout beside it.
